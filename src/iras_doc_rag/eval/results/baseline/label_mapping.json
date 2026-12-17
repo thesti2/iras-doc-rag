@@ -1,0 +1,209 @@
+{
+  "mapping": {
+    "q01": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 6,
+        "quote": "You are 16 years of age or above on the date of the purchase",
+        "strict": [
+          "0b9dc70c505e2dcb"
+        ],
+        "lenient": [
+          "0b9dc70c505e2dcb",
+          "3ccb3d5b6e9f2daf"
+        ]
+      }
+    ],
+    "q02": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 9,
+        "quote": "the refund will be paid to your specified credit card within 10 days",
+        "strict": [
+          "5bf2ba644c0d66bb"
+        ],
+        "lenient": [
+          "3ef7a24f7df39f71",
+          "5bf2ba644c0d66bb",
+          "b508dc63fe836a1d"
+        ]
+      }
+    ],
+    "q03": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page": 11,
+        "quote": "your taxable supplies at the end of any calendar year exceed S$1 million",
+        "strict": [
+          "929968da0a0e98c7"
+        ],
+        "lenient": [
+          "929968da0a0e98c7",
+          "e644f9f85f199507",
+          "668cc97822c1bfca",
+          "30c80be64c7a6ce7"
+        ]
+      }
+    ],
+    "q04": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page": 28,
+        "quote": "must be submitted to IRAS by the earlier of",
+        "strict": [
+          "fec22cd8c3fd8064"
+        ],
+        "lenient": [
+          "fec22cd8c3fd8064",
+          "fdadc9c3fdda79e8"
+        ]
+      }
+    ],
+    "q05": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page": 27,
+        "quote": "Each bulk submission data package can contain a maximum of 10 documents",
+        "strict": [
+          "23c60ace3a9dce59"
+        ],
+        "lenient": [
+          "23c60ace3a9dce59",
+          "9baf70cc73c317ae",
+          "b16454962134748e"
+        ]
+      }
+    ],
+    "q06": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page": 38,
+        "quote": "Completion of reinforced concrete framework of unit",
+        "strict": [
+          "f9ae28e26b32f460"
+        ],
+        "lenient": [
+          "f9ae28e26b32f460",
+          "a48e3b7af7186e36"
+        ]
+      }
+    ],
+    "q07": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page": 82,
+        "quote": "ZR 0% Zero-rated supplies",
+        "strict": [
+          "d79479df65715156"
+        ],
+        "lenient": [
+          "d79479df65715156"
+        ]
+      }
+    ],
+    "q08": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page": 81,
+        "quote": "SRRC 9% Imported services and LVG accountable by the GST-registered customer",
+        "strict": [
+          "ef395ee47c7506f3"
+        ],
+        "lenient": [
+          "c0b90fbb353a95d6",
+          "ef395ee47c7506f3"
+        ]
+      }
+    ],
+    "q09": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page": 11,
+        "quote": "your taxable supplies at the end of any calendar year exceed S$1 million",
+        "strict": [
+          "929968da0a0e98c7"
+        ],
+        "lenient": [
+          "929968da0a0e98c7",
+          "e644f9f85f199507",
+          "668cc97822c1bfca",
+          "30c80be64c7a6ce7"
+        ]
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page": 11,
+        "quote": "All new compulsory GST registrants",
+        "strict": [
+          "d8859b53da1105ff"
+        ],
+        "lenient": [
+          "d8859b53da1105ff",
+          "86b97ac565fd57fc",
+          "41a3287827742719"
+        ]
+      }
+    ],
+    "q10": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page": 11,
+        "quote": "The sale of a non-residential property is a taxable supply",
+        "strict": [
+          "e644f9f85f199507"
+        ],
+        "lenient": [
+          "929968da0a0e98c7",
+          "e644f9f85f199507",
+          "668cc97822c1bfca",
+          "30c80be64c7a6ce7"
+        ]
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page": 81,
+        "quote": "SR 9% Standard-rated supply of goods or services",
+        "strict": [
+          "c0b90fbb353a95d6"
+        ],
+        "lenient": [
+          "c0b90fbb353a95d6",
+          "ef395ee47c7506f3"
+        ]
+      }
+    ],
+    "q11": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 7,
+        "quote": "Spend at least SGD100 (including GST)",
+        "strict": [
+          "8cce1d0db7bbf7a7"
+        ],
+        "lenient": [
+          "8cce1d0db7bbf7a7",
+          "34c344893c1c2da7",
+          "95099cff89816249"
+        ]
+      }
+    ],
+    "q12": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page": 5,
+        "quote": "only the sale or lease of the bare residential property is exempt from GST",
+        "strict": [
+          "f143ca1775cdfbf8"
+        ],
+        "lenient": [
+          "b6ae384196399cb9",
+          "f143ca1775cdfbf8",
+          "81e67a77ffb7cac1"
+        ]
+      }
+    ],
+    "q13": [],
+    "q14": []
+  },
+  "unmatched_strict": []
+}

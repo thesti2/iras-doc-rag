@@ -1,0 +1,31 @@
+# Services for the RAG pipeline. Start with:  docker compose up -d
+# Credentials come from .env (see .env.example); nothing secret lives in this file.
+#
+# Phase 1: ParadeDB only (Postgres + pgvector + pg_search).
+# Later phases add the BGE reranker and the FastAPI app.
+
+services:
+  paradedb:
+    # ParadeDB = Postgres 19 with pg_search (BM25) and pgvector preinstalled.
+    # Pinned to the tested version (pg_search 0.28.1, pgvector 0.8.7).
+    image: paradedb/paradedb:0.28.1
+    container_name: iras-paradedb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-iras_rag}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Docker-managed volume instead of a bind mount into data/: Postgres needs
+      # strict file permissions that Windows bind mounts don't provide.
+      - paradedb_data:/var/lib/postgresql/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-iras_rag}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  paradedb_data:

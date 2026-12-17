@@ -1,0 +1,48 @@
+# data/sources.yaml
+# IRAS e-Tax Guides used by the RAG pipeline.
+# PDFs are downloaded by scripts/download_sources.py into data/raw/ (gitignored).
+# Source documents © IRAS — not redistributed in this repo.
+#
+# Fields:
+#   id             stable key used in chunk metadata and the golden set
+#   title          guide title as printed on the cover
+#   url            official IRAS PDF link
+#   edition        edition as printed on the cover (null = confirm from the cover after download)
+#   published_date "Published on" date from the cover, YYYY-MM-DD (null = confirm after download)
+#   tax_type       gst | individual_income_tax | corporate_income_tax | ...
+#   is_latest      true = current edition (used by the "latest version only" filter)
+#
+# Note: IRAS often keeps the same URL when it publishes a new edition, and file names can be
+# misleading (e.g. "6th-edition" below). Always trust the cover page, and record a file hash
+# at download time to detect changes.
+
+version: 1
+source_owner: Inland Revenue Authority of Singapore (IRAS)
+
+documents:
+  - id: gst_invoicenow_requirement
+    title: "Adopting GST InvoiceNow Requirement for GST-registered Businesses"
+    url: "https://www.iras.gov.sg/docs/default-source/e-tax/etaxguide_gst_invoicenow_requirement.pdf"
+    edition: "Second Edition"      # confirmed on the cover (downloaded 2026-12-17)
+    published_date: "2026-03-09"
+    tax_type: gst
+    is_latest: true
+    notes: "Long guide (85 pages) with phased implementation dates, data-field tables and GST category codes (Annex E)."
+
+  - id: gst_tourist_refund_scheme_visitors
+    title: "GST Guide For Visitors on Tourist Refund Scheme (Refund claims made on or after 4 Apr 2019)"
+    url: "https://www.iras.gov.sg/media/docs/default-source/e-tax/gst-guide-for-visitors-on-tourist-refund-scheme-%28refund-claims-made-on-or-after-4-apr-2019%29cd76.pdf"
+    edition: null                  # no edition printed on the cover (checked 2026-12-17)
+    published_date: "2019-03-22"
+    tax_type: gst
+    is_latest: true
+    notes: "Short, consumer-facing guide: eligibility, qualifying conditions, refund steps at departure."
+
+  - id: gst_property_owners_holding_companies
+    title: "GST: Guide for Property Owners and Property Holding Companies"
+    url: "https://www.iras.gov.sg/docs/default-source/e-tax/property-owner-guide-(6th-edition).pdf"
+    edition: "Eleventh Edition"    # confirmed on the cover (downloaded 2026-12-17); file name says 6th
+    published_date: "2026-08-07"
+    tax_type: gst
+    is_latest: true
+    notes: "Residential vs non-residential property, mixed-use, appendices with definitions and payment schedules."

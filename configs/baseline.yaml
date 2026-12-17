@@ -1,0 +1,57 @@
+# Phase 1 baseline: PyPDF + recursive chunks + dense-only search + no reranker.
+#
+# Every block below picks one implementation by `name`; the remaining keys are passed
+# to that implementation's constructor. The available names are listed in
+# src/iras_doc_rag/registry.py. To try a different setup, copy this file and change a block.
+
+# Also used as the index name in the database, so several configs can be stored side by side.
+name: baseline
+
+sources: data/sources.yaml
+
+parser:
+  name: pypdf
+
+chunker:
+  name: recursive
+  chunk_size: 1000      # characters
+  chunk_overlap: 150
+
+contextualizer:
+  name: none            # Phase 2 adds an LLM contextualizer
+
+embedder:
+  name: openai
+  model: text-embedding-3-small
+  dimensions: 1536
+
+store:
+  name: paradedb
+  table: chunks
+
+retriever:
+  mode: dense           # Phase 3 adds "hybrid"
+  candidates: 30        # how many hits to fetch before reranking
+  top_k: 5              # how many hits to keep after reranking
+  latest_only: true     # metadata filter: only chunks from guides marked is_latest
+
+reranker:
+  name: none            # Phase 3 adds "bge"
+
+llm:                    # answers (local, via Ollama)
+  provider: ollama
+  model: qwen3.5:9b-q4_K_M
+  temperature: 0           # repeatable answers between eval runs
+  reasoning_effort: none   # thinking off: ~20x faster on this GPU; "low"/"medium"/"high" turn it on
+
+eval:
+  k: 5
+  golden_set: src/iras_doc_rag/eval/golden_set.yaml
+  langsmith_dataset: iras-golden-set
+  judge:                # RAGAS judge model (local, via Ollama)
+    provider: ollama
+    model: gemma4:26b
+    temperature: 0
+    reasoning_effort: none
+  judge_embedding_model: text-embedding-3-small   # RAGAS answer relevancy needs embeddings
+  concurrency: 1        # local models handle one request at a time

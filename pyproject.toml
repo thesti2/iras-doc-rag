@@ -1,0 +1,47 @@
+[project]
+name = "iras-doc-rag"
+version = "0.1.0"
+description = "RAG pipeline (ingestion, retrieval, agent, eval) over IRAS e-Tax Guides"
+readme = "README.md"
+authors = [
+    { name = "thesti2", email = "19749285+thesti2@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.29.0",
+    "langchain-openai>=1.8.10",
+    "langchain-text-splitters>=1.2.0",
+    "langsmith>=0.17.0",
+    "numpy>=2.5.5",
+    "openai>=3.72.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.0",
+    "pyyaml>=6.0.5",
+    "ragas>=0.4.4",
+    "rapidfuzz>=3.14.7",
+]
+
+[project.scripts]
+iras-doc-rag = "iras_doc_rag.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

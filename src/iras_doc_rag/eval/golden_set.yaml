@@ -1,0 +1,201 @@
+# Golden set: synthetic questions with expected answers and labelled sources.
+#
+# Labels never use chunk IDs (they change with every parser/chunker). Each source is:
+#   guide    source id from data/sources.yaml
+#   page     PDF page number, 1-based, as shown by a PDF viewer (not the number printed on the page)
+#   section  heading of the section the answer is in (used for citation checks and reading)
+#   quote    a short, exact quote from that page; the eval maps it to each run's chunk IDs
+#
+# Question types: simple | table | multi_hop | pronoun | out_of_scope
+# `history` holds earlier turns for pronoun questions ("this scheme", "it").
+# Out-of-scope questions have no sources; the right answer is "Not found in the guides."
+#
+# Synthetic: written from the guides on 2026-12-17. Review before trusting the numbers.
+
+version: 1
+
+questions:
+  # --- simple lookups -------------------------------------------------------------
+  - id: q01
+    type: simple
+    question: What is the minimum age to claim a GST refund under the Tourist Refund Scheme?
+    expected_answer: >-
+      You must be 16 years of age or above on the date of the purchase.
+    sources:
+      - guide: gst_tourist_refund_scheme_visitors
+        page: 6
+        section: 4 Determine Eligibility for a Refund under the TRS
+        quote: You are 16 years of age or above on the date of the purchase
+
+  - id: q02
+    type: simple
+    question: If I choose a credit card refund at the eTRS kiosk, how long does it take to receive the GST refund?
+    expected_answer: >-
+      For a credit card refund, the refund is paid to the specified credit card within 10 days.
+    sources:
+      - guide: gst_tourist_refund_scheme_visitors
+        page: 9
+        section: 9 Steps to Obtain Tourist Refund when Departing from Singapore at the Airport
+        quote: the refund will be paid to your specified credit card within 10 days
+
+  - id: q03
+    type: simple
+    question: At what level of taxable supplies does a property owner have to register for GST?
+    expected_answer: >-
+      With effect from 1 Jan 2019, you must register if your taxable supplies at the end of any
+      calendar year exceed S$1 million, or if you expect taxable supplies to exceed S$1 million in
+      the next 12 months.
+    sources:
+      - guide: gst_property_owners_holding_companies
+        page: 11
+        section: 6 Do I have to register for GST?
+        quote: your taxable supplies at the end of any calendar year exceed S$1 million
+
+  - id: q04
+    type: simple
+    question: By when must invoice data be submitted to IRAS under the GST InvoiceNow Requirement?
+    expected_answer: >-
+      Invoice data must be submitted by the earlier of (a) the date on which the relevant GST
+      return is filed and (b) the filing due date of the relevant GST return.
+    sources:
+      - guide: gst_invoicenow_requirement
+        page: 28
+        section: 8 Due Date for Submitting Invoice Data
+        quote: must be submitted to IRAS by the earlier of
+
+  - id: q05
+    type: simple
+    question: How many documents can one bulk submission data package contain under InvoiceNow?
+    expected_answer: >-
+      A bulk submission data package can contain a maximum of 10 documents of the same invoice
+      type, and should not be more than 10 MB in total data size.
+    sources:
+      - guide: gst_invoicenow_requirement
+        page: 27
+        section: 7 Scope of Invoice Data to Submit (Bulk Submission of Invoice Data)
+        quote: Each bulk submission data package can contain a maximum of 10 documents
+
+  # --- table questions ------------------------------------------------------------
+  - id: q06
+    type: table
+    question: >-
+      In the payment schedule for commercial property under development, what percentage is
+      payable on completion of the reinforced concrete framework of the unit?
+    expected_answer: 10% of the selling price.
+    sources:
+      - guide: gst_property_owners_holding_companies
+        page: 38
+        section: "Appendix 2: Payment schedule for commercial property under development"
+        quote: Completion of reinforced concrete framework of unit
+
+  - id: q07
+    type: table
+    question: Which GST category code and GST rate are used for zero-rated supplies in InvoiceNow?
+    expected_answer: GST category code ZR, with a GST rate of 0%.
+    sources:
+      - guide: gst_invoicenow_requirement
+        page: 82
+        section: Annex E - GST Category Codes Accepted by IRAS
+        quote: ZR 0% Zero-rated supplies
+
+  - id: q08
+    type: table
+    question: >-
+      Which GST category code is used for imported services and low-value goods accounted for by
+      the GST-registered customer under reverse charge, and at what rate?
+    expected_answer: GST category code SRRC, at a GST rate of 9%.
+    sources:
+      - guide: gst_invoicenow_requirement
+        page: 81
+        section: Annex E - GST Category Codes Accepted by IRAS
+        quote: SRRC 9% Imported services and LVG accountable by the GST-registered customer
+
+  # --- multi-hop across two guides -----------------------------------------------
+  - id: q09
+    type: multi_hop
+    question: >-
+      A property holding company's taxable supplies will exceed the GST registration threshold, so
+      it must register for GST compulsorily. What is the threshold, and from when do new compulsory
+      GST registrants have to submit invoice data via InvoiceNow?
+    expected_answer: >-
+      The threshold is taxable supplies exceeding S$1 million (at the end of a calendar year, or
+      expected in the next 12 months). New compulsory GST registrants must comply with the GST
+      InvoiceNow Requirement from 1 Apr 2028.
+    sources:
+      - guide: gst_property_owners_holding_companies
+        page: 11
+        section: 6 Do I have to register for GST?
+        quote: your taxable supplies at the end of any calendar year exceed S$1 million
+      - guide: gst_invoicenow_requirement
+        page: 11
+        section: 5 GST InvoiceNow Requirement (Phased Adoption)
+        quote: All new compulsory GST registrants
+
+  - id: q10
+    type: multi_hop
+    question: >-
+      Is the sale of a non-residential property subject to GST, and which GST category code and
+      rate would a GST-registered seller use for it when submitting invoice data via InvoiceNow?
+    expected_answer: >-
+      Yes. The sale of a non-residential property is a taxable supply. As a standard-rated supply
+      it uses GST category code SR at 9%.
+    sources:
+      - guide: gst_property_owners_holding_companies
+        page: 11
+        section: 6 Do I have to register for GST?
+        quote: The sale of a non-residential property is a taxable supply
+      - guide: gst_invoicenow_requirement
+        page: 81
+        section: Annex E - GST Category Codes Accepted by IRAS
+        quote: SR 9% Standard-rated supply of goods or services
+
+  # --- pronouns / follow-ups ------------------------------------------------------
+  - id: q11
+    type: pronoun
+    history:
+      - role: user
+        content: What is the Tourist Refund Scheme?
+      - role: assistant
+        content: >-
+          The Tourist Refund Scheme (TRS) lets tourists claim a refund of the GST paid on goods
+          bought from participating retailers and brought out of Singapore via Changi or Seletar
+          Airport.
+    question: How much do I need to spend to qualify for this scheme?
+    expected_answer: >-
+      You must spend at least SGD100 (including GST). You may accumulate up to 3 same-day
+      invoices/receipts from retailers with the same GST registration number and shop name.
+    sources:
+      - guide: gst_tourist_refund_scheme_visitors
+        page: 7
+        section: 5 Qualifying Conditions for Tourist Refund
+        quote: Spend at least SGD100 (including GST)
+
+  - id: q12
+    type: pronoun
+    history:
+      - role: user
+        content: Is the sale of a residential property subject to GST?
+      - role: assistant
+        content: No. The sale and lease of residential properties are exempt from GST.
+    question: What if it is sold together with furniture and fittings?
+    expected_answer: >-
+      Only the sale of the bare residential property is exempt. GST is chargeable on the sale of
+      the furniture and fittings.
+    sources:
+      - guide: gst_property_owners_holding_companies
+        page: 5
+        section: 2 At a glance
+        quote: only the sale or lease of the bare residential property is exempt from GST
+
+  # --- out of scope -----------------------------------------------------------------
+  - id: q13
+    type: out_of_scope
+    question: What is the maximum SRS contribution I can claim as income tax relief each year?
+    expected_answer: Not found in the guides.
+    sources: []
+
+  - id: q14
+    type: out_of_scope
+    question: What are the property tax rates for an owner-occupied residential home?
+    expected_answer: Not found in the guides.
+    sources: []
