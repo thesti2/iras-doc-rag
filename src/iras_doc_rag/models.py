@@ -66,8 +66,16 @@ class Chunk:
 
     @property
     def embed_text(self) -> str:
-        """What gets embedded and searched: context (if any) followed by the original text."""
-        return f"{self.context}\n\n{self.text}" if self.context else self.text
+        """What gets embedded and searched: section path and context (when present),
+        then the original text. With neither (e.g. the PyPDF baseline) it is just the text.
+        """
+        parts = []
+        if self.section_path:
+            parts.append(" > ".join(self.section_path))
+        if self.context:
+            parts.append(self.context)
+        parts.append(self.text)
+        return "\n\n".join(parts)
 
     @property
     def pages(self) -> range:

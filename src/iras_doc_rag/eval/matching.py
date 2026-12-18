@@ -41,6 +41,9 @@ _TYPOGRAPHY = str.maketrans(
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).translate(_TYPOGRAPHY).lower()
+    # Markdown table syntax (Docling chunks): "| ZR | 0% |" reads as "ZR 0%".
+    text = re.sub(r"\|[\s|:-]*\|", " ", text)  # separator rows like |---|:--|
+    text = text.replace("|", " ")
     text = text.replace('"', "").replace("'", "")
     return re.sub(r"\s+", " ", text).strip()
 

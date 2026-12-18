@@ -1,0 +1,762 @@
+{
+ "summary": {
+  "pypdf": {
+   "cell_recall": 0.984,
+   "row_accuracy": 0.803
+  },
+  "docling": {
+   "cell_precision": 0.948,
+   "cell_recall": 0.954,
+   "cell_f1": 0.951,
+   "row_accuracy": 0.868,
+   "teds": 0.932
+  }
+ },
+ "tables": [
+  {
+   "table_id": "t1",
+   "parser": "pypdf",
+   "scores": {
+    "cell_recall": 0.9845559845559846,
+    "row_accuracy": 0.5192307692307693
+   },
+   "predicted": []
+  },
+  {
+   "table_id": "t1",
+   "parser": "docling",
+   "scores": {
+    "cell_precision": 0.9227799227799228,
+    "cell_recall": 0.9227799227799228,
+    "cell_f1": 0.9227799227799228,
+    "row_accuracy": 0.8076923076923077,
+    "teds": 0.9232554929331415
+   },
+   "predicted": [
+    [
+     "Business Term ID",
+     "Name of MDE",
+     "Peppol invoice (Type 1A submission)",
+     "Solution-extracted invoice (Type 2 submission)",
+     "Aggregated POS or STI transactions (Type 2 submission)"
+    ],
+    [
+     "IBT-024",
+     "Customization ID For SG Peppol BIS: rnational:sg:3.0 For PINT SG:",
+     "(Auto-populated by software) urn:cen.eu:en16931:2017#conformant# urn:fdc:peppol.eu:2017:poacc:billing:inte urn:peppol:pint:billing-1@sg-1 For For",
+     "(Auto-populated by software) SG Peppol BIS: urn:cen.eu:en16931:2017#conformant# urn:fdc:peppol.eu:2017:poacc:billing:Loc alTaxInvoice:sg:1.0 PINT SG: urn:peppol:pint:billing-1@sg- 1:LocalTaxInvoice:sg:1.0",
+     "(Auto-populated by software) For SG Peppol BIS: urn:cen.eu:en16931:2017#conformant# urn:fdc:peppol.eu:2017:poacc:billing:Loc alTaxInvoice:sg:1.0 For PINT SG: urn:peppol:pint:billing-1@sg- 1:LocalTaxInvoice:sg:1.0"
+    ],
+    [
+     "IBT-023",
+     "Profile ID (Auto-populated by software) For SG Peppol BIS: urn:fdc:peppol.eu:2017:poacc:billing:01: 1.0 For PINT SG: urn:peppol:bis:billing",
+     "(Auto-populated by software) For SG Peppol BIS: 1.0 For PINT SG: urn:peppol:bis:billing",
+     "urn:fdc:peppol.eu:2017:poacc:billing:01:",
+     "(Auto-populated by software) For SG Peppol BIS: urn:fdc:peppol.eu:2017:poacc:billing:01: 1.0 For PINT SG: urn:peppol:bis:billing"
+    ],
+    [
+     "IBT-001",
+     "Invoice Number INV001",
+     "",
+     "INV001",
+     "INV001"
+    ],
+    [
+     "BT-SG- 003",
+     "Doc UUID",
+     "(Auto-populated by software)",
+     "(Auto-populated by software)",
+     "(Auto-populated by software)"
+    ],
+    [
+     "",
+     "",
+     "bfeac3d0-82d8-4195-9d88- 53b3547f83a3",
+     "bfeac3d0-82d8-4195-9d88- 53b3547f83a3",
+     "bfeac3d0-82d8-4195-9d88- 53b3547f83a3"
+    ],
+    [
+     "IBT-002",
+     "Invoice Issue Date",
+     "2024-11-30",
+     "2024-11-30",
+     "2024-11-30"
+    ],
+    [
+     "IBT-003",
+     "Invoice Type Code",
+     "380",
+     "380",
+     "380"
+    ],
+    [
+     "IBT-005",
+     "Invoice Currency Code",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-034",
+     "Supplier Endpoint ID",
+     "(Supplier's Peppol ID) SGUEN202012345M",
+     "(Supplier's Peppol ID) SGUEN202012345M",
+     "(Supplier's Peppol ID) SGUEN202012345M"
+    ],
+    [
+     "IBT-034-1",
+     "Supplier Scheme ID",
+     "(Auto-populated by software) 0195",
+     "(Auto-populated by software) 0195",
+     "(Auto-populated by software) 0195"
+    ],
+    [
+     "IBT-035",
+     "Supplier Address - Line 1",
+     "55 Abbey Road",
+     "55 Abbey Road",
+     "55 Abbey Road"
+    ],
+    [
+     "IBT-038",
+     "Supplier Address - Postal Code",
+     "345678",
+     "345678",
+     "345678"
+    ],
+    [
+     "IBT-040",
+     "Supplier Address - Country Code",
+     "SG",
+     "SG",
+     "SG"
+    ],
+    [
+     "IBT-031",
+     "Supplier GSTN",
+     "M12345678D",
+     "M12345678D",
+     "M12345678D"
+    ],
+    [
+     "IBT-031-1",
+     "Supplier Tax Scheme ID",
+     "GST",
+     "GST",
+     "GST"
+    ],
+    [
+     "IBT-027",
+     "Supplier Name",
+     "Seller Full Name Pte Ltd",
+     "Seller Full Name Pte Ltd",
+     "Seller Full Name Pte Ltd"
+    ],
+    [
+     "IBT-030 Supplier UEN",
+     "202012345M",
+     "202012345M",
+     "",
+     "202012345M"
+    ],
+    [
+     "IBT-049",
+     "Customer Endpoint ID",
+     "(Customer's Peppol ID) SGUEN201888888A",
+     "(C5UID + Customer's UEN 15 ) C5UID201888888A",
+     "POS"
+    ],
+    [
+     "IBT-049-1",
+     "Customer Scheme ID",
+     "(Auto-populated by software) 0195",
+     "(Auto-populated by software) 0195",
+     "(Auto-populated by software) 0195"
+    ],
+    [
+     "IBT-050",
+     "Customer Address - Line 1",
+     "88 Orchard Road",
+     "88 Orchard Road",
+     "POS"
+    ],
+    [
+     "IBT-053",
+     "Customer Address - Postal Code",
+     "020888",
+     "020888",
+     "POS"
+    ],
+    [
+     "IBT-055 Customer",
+     "Address - Country Code",
+     "SG",
+     "SG",
+     "SG"
+    ],
+    [
+     "IBT-044 Customer",
+     "Name 16",
+     "Buyer Full Name Pte Ltd",
+     "Buyer Full Name Pte Ltd",
+     "POS"
+    ],
+    [
+     "IBT-047",
+     "Customer UEN 17",
+     "201888888A",
+     "201888888A",
+     "POS"
+    ],
+    [
+     "IBT-110",
+     "Total GST Amount",
+     "175.05",
+     "175.05",
+     "(Submit aggregated value recorded in the accounting solution) 900.00"
+    ],
+    [
+     "",
+     "Currency ID for Total GST Amount",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-116",
+     "Subtotal GST Category Taxable Amount",
+     "1945.00",
+     "1945.00",
+     "(Submit aggregated value recorded in the accounting solution) 10000.00"
+    ],
+    [
+     "IBT-116",
+     "Currency ID for Subtotal GST Category Taxable Amount",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-117",
+     "Subtotal GST Category Tax Amount",
+     "175.05",
+     "175.05",
+     "(Submit aggregated value recorded in the accounting solution) 900.00"
+    ],
+    [
+     "IBT-117",
+     "Currency ID for Subtotal GST Category Tax Amount",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-118",
+     "Subtotal GST Category Code",
+     "SR",
+     "SR",
+     "SR"
+    ],
+    [
+     "IBT-118-1",
+     "Subtotal GST Category Tax Scheme ID",
+     "GST",
+     "GST",
+     "GST"
+    ],
+    [
+     "IBT-119",
+     "Subtotal GST Category Rate",
+     "9",
+     "9",
+     "9"
+    ],
+    [
+     "IBT-106",
+     "Sum of Invoice Line Net Amount",
+     "1945.00",
+     "1945.00",
+     "(Submit aggregated value recorded in the accounting solution) 10000.00"
+    ],
+    [
+     "IBT-106",
+     "Currency ID for Sum of Invoice Line Net Amount",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-109",
+     "Total Amount without GST",
+     "1945.00",
+     "1945.00",
+     "(Submit aggregated value recorded in the accounting solution) 10000.00"
+    ],
+    [
+     "IBT-109",
+     "Currency ID for Invoice Total Amount without GST",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-112",
+     "Total Amount with GST",
+     "2120.05",
+     "2120.05",
+     "(Submit aggregated value recorded in the accounting solution) 10900.00"
+    ],
+    [
+     "IBT-112",
+     "Currency ID for Total Amount with GST",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-115",
+     "Amount due for payment",
+     "2120.05",
+     "2120.05",
+     "(Submit aggregated value recorded in the accounting solution) 10900.00"
+    ],
+    [
+     "IBT-115",
+     "Currency ID for Amount due for payment",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-126",
+     "Invoice Line Identifier",
+     "1",
+     "1",
+     "1"
+    ],
+    [
+     "IBT-129",
+     "Quantity",
+     "1",
+     "1",
+     "1"
+    ],
+    [
+     "IBT-130",
+     "Unit",
+     "PC",
+     "PC",
+     "LOT"
+    ],
+    [
+     "IBT-131",
+     "Invoice Line Net Amount",
+     "1945.00",
+     "1945.00",
+     "(Submit aggregated value recorded in the accounting solution)"
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "10000.00"
+    ],
+    [
+     "",
+     "Currency ID for Invoice Line Net Amount",
+     "SGD",
+     "SGD",
+     "SGD"
+    ],
+    [
+     "IBT-153",
+     "Item Name",
+     "(Description of the item on the invoice line) ABC Laptop",
+     "(Description of the item on the invoice line) ABC Laptop",
+     "(Description of aggregated invoice line) Daily Sales from XYZ Outlet"
+    ],
+    [
+     "IBT-151",
+     "Item GST Category Code",
+     "SR",
+     "SR",
+     "SR"
+    ],
+    [
+     "IBT-152",
+     "Item GST Category Rate",
+     "9",
+     "9",
+     "9"
+    ],
+    [
+     "IBT-167",
+     "Item GST Category Tax Scheme ID",
+     "GST",
+     "GST",
+     "GST"
+    ],
+    [
+     "IBT-146",
+     "Item Net Price",
+     "1945.00",
+     "1945.00",
+     "(Submit aggregated value recorded in the accounting solution) 10000.00"
+    ],
+    [
+     "",
+     "Currency ID for Item Net Price",
+     "SGD",
+     "SGD",
+     "SGD"
+    ]
+   ]
+  },
+  {
+   "table_id": "t2a",
+   "parser": "pypdf",
+   "scores": {
+    "cell_recall": 1.0,
+    "row_accuracy": 0.9166666666666666
+   },
+   "predicted": []
+  },
+  {
+   "table_id": "t2a",
+   "parser": "docling",
+   "scores": {
+    "cell_precision": 1.0,
+    "cell_recall": 1.0,
+    "cell_f1": 1.0,
+    "row_accuracy": 1.0,
+    "teds": 1.0
+   },
+   "predicted": [
+    [
+     "Relevant Business Terms",
+     "Name of MDE",
+     "Peppol invoice (Type 1A submission) or Solution-extracted invoice (Type 2 submission)"
+    ],
+    [
+     "For the shoes",
+     "For the shoes",
+     "For the shoes"
+    ],
+    [
+     "IBT-126",
+     "Invoice Line Identifier",
+     "3"
+    ],
+    [
+     "IBT-129",
+     "Quantity",
+     "10"
+    ],
+    [
+     "IBT-130",
+     "Unit",
+     "PC"
+    ],
+    [
+     "IBT-131",
+     "Invoice Line Net Amount",
+     "400.00"
+    ],
+    [
+     "IBT-131",
+     "Currency ID for Invoice Line Net Amount",
+     "SGD"
+    ],
+    [
+     "IBT-153",
+     "Item Name",
+     "Shoes"
+    ],
+    [
+     "IBT-151",
+     "Item GST Category Code",
+     "ZR"
+    ],
+    [
+     "IBT-152",
+     "Item GST Category Rate",
+     "0"
+    ],
+    [
+     "IBT-167",
+     "Item GST Category Tax Scheme ID",
+     "GST"
+    ],
+    [
+     "IBT-146",
+     "Item Net Price",
+     "40.00"
+    ]
+   ]
+  },
+  {
+   "table_id": "t2b",
+   "parser": "pypdf",
+   "scores": {
+    "cell_recall": 1.0,
+    "row_accuracy": 0.8823529411764706
+   },
+   "predicted": []
+  },
+  {
+   "table_id": "t2b",
+   "parser": "docling",
+   "scores": {
+    "cell_precision": 1.0,
+    "cell_recall": 1.0,
+    "cell_f1": 1.0,
+    "row_accuracy": 1.0,
+    "teds": 1.0
+   },
+   "predicted": [
+    [
+     "Relevant Business Terms",
+     "Name of MDE",
+     "Peppol invoice (Type 1A submission) or Solution-extracted invoice (Type 2 submission)"
+    ],
+    [
+     "For all standard-rated supplies",
+     "For all standard-rated supplies",
+     "For all standard-rated supplies"
+    ],
+    [
+     "IBT-116",
+     "Subtotal GST Category Taxable Amount",
+     "300.00"
+    ],
+    [
+     "IBT-116",
+     "Currency ID for Subtotal GST Category Taxable Amount",
+     "SGD"
+    ],
+    [
+     "IBT-117",
+     "Subtotal GST Category Tax Amount",
+     "27.00"
+    ],
+    [
+     "IBT-117",
+     "Currency ID for Subtotal GST Category Tax Amount",
+     "SGD"
+    ],
+    [
+     "IBT-118",
+     "Subtotal GST Category Code",
+     "SR"
+    ],
+    [
+     "IBT-118-1",
+     "Subtotal GST Category Tax Scheme ID",
+     "GST"
+    ],
+    [
+     "IBT-119",
+     "Subtotal GST Category Rate",
+     "9"
+    ],
+    [
+     "For all zero-rated supplies",
+     "For all zero-rated supplies",
+     "For all zero-rated supplies"
+    ],
+    [
+     "IBT-116",
+     "Subtotal GST Category Taxable Amount",
+     "400.00"
+    ],
+    [
+     "",
+     "Currency ID for Subtotal GST Category Taxable Amount",
+     "SGD"
+    ],
+    [
+     "IBT-117",
+     "Subtotal GST Category Tax Amount",
+     "0.00"
+    ],
+    [
+     "",
+     "Currency ID for Subtotal GST Category Tax Amount",
+     "SGD"
+    ],
+    [
+     "IBT-118",
+     "Subtotal GST Category Code",
+     "ZR"
+    ],
+    [
+     "IBT-118-1",
+     "Subtotal GST Category Tax Scheme ID",
+     "GST"
+    ],
+    [
+     "IBT-119",
+     "Subtotal GST Category Rate",
+     "0"
+    ]
+   ]
+  },
+  {
+   "table_id": "t3",
+   "parser": "pypdf",
+   "scores": {
+    "cell_recall": 1.0,
+    "row_accuracy": 1.0
+   },
+   "predicted": []
+  },
+  {
+   "table_id": "t3",
+   "parser": "docling",
+   "scores": {
+    "cell_precision": 1.0,
+    "cell_recall": 1.0,
+    "cell_f1": 1.0,
+    "row_accuracy": 1.0,
+    "teds": 0.9997854077253219
+   },
+   "predicted": [
+    [
+     "Excluded Businesses",
+     "Excluded Businesses"
+    ],
+    [
+     "Overseas entities",
+     "This refers to the following groups of GST-registered businesses: \u00b7 Overseas businesses that are required to appoint local agents (i.e. section 33(1) agents) to handle their GST matters; and \u00b7 Overseas Vendors that are registered for GST under the Overseas Vendor Registration (\"OVR\") Pay-only regime and OVR full regime. For the avoidance of doubt, the following GST-registered businesses are not regarded as an overseas entity and are required to comply with the GST InvoiceNow Requirement: \u00b7 Overseas businesses (e.g. foreign-incorporated company) with a local branch or establishment in Singapore; and \u00b7 Local businesses in Singapore with an overseas branch or establishment."
+    ],
+    [
+     "Businesses that are liable to register for GST wholly due to the Reverse Charge regime",
+     "Refers to businesses that are liable to register for GST solely by virtue of the imported services that they are making, and/ or importation of Low-Value Goods (\"LVG\") due to reverse charge (\"RC\") rules 1 . For the avoidance of doubt, businesses that make some RC transactions but did not register for GST solely by virtue of the RC rules will not be classified as \"Excluded Businesses\". Such businesses must comply with the GST InvoiceNow Requirement. Please refer to Annex D for more details on determining whether your business qualifies as an Excluded Business."
+    ]
+   ]
+  },
+  {
+   "table_id": "t4",
+   "parser": "pypdf",
+   "scores": {
+    "cell_recall": 0.9166666666666666,
+    "row_accuracy": 0.5
+   },
+   "predicted": []
+  },
+  {
+   "table_id": "t4",
+   "parser": "docling",
+   "scores": {
+    "cell_precision": 0.8333333333333334,
+    "cell_recall": 0.8333333333333334,
+    "cell_f1": 0.8333333333333334,
+    "row_accuracy": 0.5,
+    "teds": 0.7635464849754736
+   },
+   "predicted": [
+    [
+     "Scenario",
+     "Supply of OTP by the Seller",
+     "Whether there is subsequent supply made by you (the named purchaser)"
+    ],
+    [
+     "Nominee not yet incorporated at the time the OTP was granted 10",
+     "The supply of the OTP is made to you. As the nominee did not exist at the time the OTP was granted, the nominee could not have been the recipient of the supply. The GST-registered Seller should issue a tax invoice to you for the option fee. 11",
+     "You will be regarded as making a subsequent supply of the right to exercise the OTP to the nominee if you receive consideration (whether directly or indirectly) from the nominee for the recovery of the option fee. Accordingly, if you are GST- registered, you have to charge and account for GST on the consideration received (including any mark-up) and issue a tax invoice to the nominee. If you did not recover the option fee or receive any other consideration from the nominee, no supply is made by you to the nominee."
+    ],
+    [
+     "Nominee exists at the time the OTP was granted",
+     "Where you act as a principal to acquire the OTP as the named purchaser, the supply of the OTP is made to you.",
+     "You will be regarded as making a subsequent supply of the right to exercise the OTP to the nominee if you receive consideration (whether directly or indirectly) from the nominee for the recovery of the option fee. Accordingly, if you are GST- registered, you have to charge and account for GST on the consideration received (including any mark-up) and issue a tax invoice to the nominee. If you did not recover the option fee or receive any other consideration from the nominee, no supply is made by you to the nominee."
+    ],
+    [
+     "The GST-registered Seller should issue a tax invoice to you for the option fee.",
+     ""
+    ],
+    [
+     "Where you act as an agent of the nominee to acquire the OTP, the supply of the OTP is made to the nominee. The GST-registered Seller should issue a tax invoice to the nominee for the option fee 12 .",
+     "No supply is made by you to the nominee. The recovery of the option fee from the nominee is treated a disbursement. However, if you impose a mark-up on the amount recovered, the mark-up forms consideration for your supply of services to the nominee. If you are GST- registered, you have to charge and account for GST on the mark-up."
+    ]
+   ]
+  },
+  {
+   "table_id": "t5",
+   "parser": "pypdf",
+   "scores": {
+    "cell_recall": 1.0,
+    "row_accuracy": 1.0
+   },
+   "predicted": []
+  },
+  {
+   "table_id": "t5",
+   "parser": "docling",
+   "scores": {
+    "cell_precision": 0.9333333333333333,
+    "cell_recall": 0.9655172413793104,
+    "cell_f1": 0.9491525423728815,
+    "row_accuracy": 0.9,
+    "teds": 0.9041595441595441
+   },
+   "predicted": [
+    [
+     "",
+     "Date of amendment",
+     "Amendments made"
+    ],
+    [
+     "1",
+     "29 Oct 2015",
+     "\u00b7 Amended paragraph 8.3 on leasing business. \u00b7 Amended paragraphs 8.9 and 8.10 on rent-free periods."
+    ],
+    [
+     "2",
+     "1 Jan 2018",
+     "\u00b7 Amended para 5.1 to 5.4 on the definition of residential properties. \u00b7 New paragraph 8.16 on double rent. \u00b7 Amended paragraph 8.27 on annual value in valuation list. \u00b7 Amended paragraph 9.3 on ratio formula. \u00b7 Other editorial changes."
+    ],
+    [
+     "3",
+     "12 Jul 2019",
+     "\u00b7 Amended paragraph 8.3 on leasing business. \u00b7 New paragraph 8.4 on leasing business. \u00b7 Inserted Example 3 on furnished residential property. \u00b7 Amended paragraph 8.25 on furnished residential property. \u00b7 Amended Example 5 on serviced apartment. \u00b7 Other editorial changes."
+    ],
+    [
+     "4",
+     "16 Sep 2019",
+     "\u00b7 New paragraphs 2.5, 2.6, 4.3, 6.7, 6.8, 9.4 and 9.6 on imported services. \u00b7 Amended paragraph 6.1 on registration liability."
+    ],
+    [
+     "5",
+     "8 Jan 2021",
+     "\u00b7 Amended para 8.19 to provide for clarity that the use of security deposit to set-off the repair cost is treated as GST inclusive. \u00b7 Inserted Example 3 on security deposit set-off. \u00b7 Inserted Para 8.33 and 8.34 on workers' dormitories. \u00b7 Other editorial changes."
+    ],
+    [
+     "6",
+     "30 Sep 2022",
+     "\u00b7 Inserted paragraph 2.6 and amended paragraph 4.3 to explain the requirement to apply reverse charge to imported low-value goods. \u00b7 Amended paragraph 6.7 to include the value of imported low-value goods purchased in considering the liability to register for GST under reverse charge with effect from 1 Jan 2023. \u00b7 Amended paragraph 9.4 to explain that value of imported low-value goods purchased should be excluded from both the numerator and denominator of the residual input tax"
+    ],
+    [
+     "",
+     "",
+     "apportionment formula with effect from 1 Jan 2023. \u00b7 Amended paragraph 9.6 to include input tax claims incurred on low-value goods. \u00b7 Amended paragraph 11 on contact information. \u00b7 Editorial amendments to paragraph 6.8."
+    ],
+    [
+     "7",
+     "1 Jan 2023",
+     "\u00b7 Revised paragraph 3.9, Example 3, 5, 6 and 7 to update GST rate."
+    ],
+    [
+     "8",
+     "1 Jan 2024",
+     "\u00b7 Revised paragraph 3.9, Example 3, 5, 6 and 7 to update GST rate."
+    ],
+    [
+     "9",
+     "7 Aug 2026",
+     "\u00b7 Revised paragraph 7.10 and inserted paragraphs 7.11 to 7.15 and 9.10 to 9.13 to clarify on the GST treatment of OTP with nominee clause."
+    ]
+   ]
+  }
+ ]
+}

@@ -30,6 +30,7 @@ from datetime import UTC, datetime
 from statistics import mean
 
 from langsmith import Client
+from langsmith.wrappers import wrap_openai
 from openai import AsyncOpenAI
 from ragas.embeddings.base import embedding_factory
 from ragas.llms import llm_factory
@@ -43,7 +44,7 @@ from ragas.metrics.collections import (
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.eval.golden import GoldenItem, load_golden_set
 from iras_doc_rag.eval.retrieval_eval import results_dir
-from iras_doc_rag.llm import LOCAL_TIMEOUT_SECONDS, endpoint
+from iras_doc_rag.llm import LOCAL_TIMEOUT_SECONDS, endpoint, ollama_model
 from iras_doc_rag.rag import BaselineRAG
 from iras_doc_rag.settings import get_settings, require
 from iras_doc_rag.sources import load_sources
@@ -115,12 +116,15 @@ def scope_evaluator(inputs: dict, outputs: dict, reference_outputs: dict) -> dic
 def make_ragas_evaluator(cfg: PipelineConfig):
     judge = cfg.eval.judge
     judge_key, judge_base_url = endpoint(judge)
+    judge_model = ollama_model(judge)  # the num_ctx variant for Ollama, if configured
     openai_key = require(get_settings().openai_api_key, "OPENAI_API_KEY")
     # Extra settings sent with every judge call (e.g. reasoning_effort="none" turns
     # thinking off, which makes a local judge much faster).
     model_args = {"reasoning_effort": judge.reasoning_effort} if judge.reasoning_effort else {}
     if judge.temperature is not None:
         model_args["temperature"] = judge.temperature
+    if judge.max_tokens is not None:
+        model_args["max_tokens"] = judge.max_tokens
 
     async def score_all(question: str, answer: str, contexts: list[str], reference: str) -> dict:
         # Fresh async clients per call (each evaluator call runs in its own event loop),
@@ -131,7 +135,12 @@ def make_ragas_evaluator(cfg: PipelineConfig):
             ) as judge_client,
             AsyncOpenAI(api_key=openai_key) as embedding_client,
         ):
-            llm = llm_factory(judge.model, client=judge_client, **model_args)
+            # wrap_openai records every judge call in LangSmith, nested under this question's
+            # evaluator run: the claims RAGAS pulled from the answer, and the judge's verdict
+            # and reason for each. RAGAS itself only returns the final number.
+            llm = llm_factory(
+                judge_model, client=wrap_openai(judge_client, chat_name="RAGAS judge"), **model_args
+            )
             embeddings = embedding_factory(
                 "openai", model=cfg.eval.judge_embedding_model, client=embedding_client
             )

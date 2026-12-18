@@ -14,12 +14,15 @@ from iras_doc_rag.config import ComponentConfig
 COMPONENTS: dict[str, dict[str, str]] = {
     "parser": {
         "pypdf": "iras_doc_rag.ingest.parsers.pypdf_parser:PyPDFParser",
+        "docling": "iras_doc_rag.ingest.parsers.docling_parser:DoclingParser",
     },
     "chunker": {
         "recursive": "iras_doc_rag.ingest.chunkers.recursive:RecursiveChunker",
+        "hybrid": "iras_doc_rag.ingest.chunkers.hybrid:HybridDoclingChunker",
     },
     "contextualizer": {
         "none": "iras_doc_rag.ingest.contextualizers:NoContextualizer",
+        "llm": "iras_doc_rag.ingest.contextualizers:LLMContextualizer",
     },
     "embedder": {
         "openai": "iras_doc_rag.ingest.embeddings:OpenAIEmbedder",

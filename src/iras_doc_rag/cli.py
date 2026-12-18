@@ -6,6 +6,8 @@ Commands:
   ask              answer one question with citations
   eval-retrieval   recall@k, MRR, nDCG@k on the golden set
   eval-answers     RAGAS + citation eval on the golden set, as a LangSmith experiment
+  eval-tables      table extraction accuracy, PyPDF vs Docling (needs a docling ingest first)
+  eval-context     recall@k with vs without contextual chunks (compares two or more configs)
 """
 
 import argparse
@@ -40,6 +42,14 @@ def main(argv: list[str] | None = None) -> None:
                 help="only answer and score citations/scope (skips the slow RAGAS judge)",
             )
 
+    sub.add_parser("eval-tables", help="table extraction accuracy, PyPDF vs Docling")
+    ctx = sub.add_parser("eval-context", help="recall@k with vs without contextual chunks")
+    ctx.add_argument(
+        "--configs",
+        nargs="+",
+        default=["configs/docling.yaml", "configs/docling_context.yaml"],
+    )
+
     ask = sub.add_parser("ask", help="answer one question")
     ask.add_argument("question")
     ask.add_argument("--config", default=DEFAULT_CONFIG)
@@ -54,8 +64,30 @@ def main(argv: list[str] | None = None) -> None:
 
         download_sources(DATA_DIR / "sources.yaml", force=args.force)
         return
+    if args.command == "eval-tables":
+        from iras_doc_rag.eval.table_eval import (
+            TABLE_RESULTS_DIR,
+            run_table_eval,
+            write_before_after,
+        )
+
+        docling_dir, raw_dir = DATA_DIR / "parsed" / "docling", DATA_DIR / "raw"
+        summary = run_table_eval(docling_dir, raw_dir)
+        print(json.dumps(summary, indent=2))
+        print(f"Report: {TABLE_RESULTS_DIR / 'table_eval.md'}")
+        # Before-and-after on a table page: InvoiceNow p.43 (Example 24, two tables).
+        page = write_before_after("gst_invoicenow_requirement", 43, docling_dir, raw_dir)
+        print(f"Before-and-after: {page}")
+        return
 
     from iras_doc_rag.config import load_config
+
+    if args.command == "eval-context":
+        from iras_doc_rag.eval.context_eval import CONTEXT_RESULTS_DIR, run_context_eval
+
+        run_context_eval([load_config(path) for path in args.configs])
+        print((CONTEXT_RESULTS_DIR / "recall_at_k.md").read_text(encoding="utf-8"))
+        return
 
     cfg = load_config(args.config)
     configure_langsmith()

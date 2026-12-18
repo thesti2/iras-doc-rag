@@ -69,7 +69,7 @@ Build the project in the following phases:
 6. The ablation runs, README, architecture diagram
 
 # Tech Stacks
-use local ollama qwen3.5:9b-q4_K_M as the LLM. For RAGAS, use local LLM ollama gemma4:26b.
+use local ollama qwen3.5:9b-q4_K_M as the LLM. For RAGAS, use local LLM ollama gemma4:e4b.
 
 # Commands
 - Setup: `uv sync`, copy `.env.example` to `.env` and fill in keys, then `docker compose up -d`

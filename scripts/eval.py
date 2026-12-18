@@ -4,6 +4,8 @@ Usage:
     uv run python scripts/eval.py retrieval [--config configs/baseline.yaml]
     uv run python scripts/eval.py answers   [--config configs/baseline.yaml]
     uv run python scripts/eval.py all       [--config configs/baseline.yaml]
+    uv run python scripts/eval.py tables    (table extraction, PyPDF vs Docling)
+    uv run python scripts/eval.py context   (recall@k, docling vs docling_context)
 
 Add --no-ragas to "answers" or "all" to skip the slow RAGAS judge.
 """
@@ -15,6 +17,8 @@ from iras_doc_rag.cli import main
 COMMANDS = {
     "retrieval": ["eval-retrieval"],
     "answers": ["eval-answers"],
+    "tables": ["eval-tables"],
+    "context": ["eval-context"],
     "all": ["eval-retrieval", "eval-answers"],
 }
 
@@ -25,4 +29,6 @@ if __name__ == "__main__":
         args = sys.argv[2:]
         if command != "eval-answers":
             args = [a for a in args if a != "--no-ragas"]  # only the answer eval has it
+        if command in ("eval-tables", "eval-context"):
+            args = []  # the table eval does not depend on a pipeline config
         main([command, *args])

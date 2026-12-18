@@ -1,0 +1,305 @@
+# Reference tables for the table extraction eval (Phase 2 loading eval).
+#
+# Each table is the cell grid a careful reader sees in the PDF. Parser output (PyPDF,
+# Docling) is compared with it cell by cell (precision / recall / F1) and with TEDS.
+#
+# How cells are written:
+#   - `page` is the PDF page (as a PDF viewer counts), not the number printed on the page.
+#     A table that runs over several pages lists all of them, and its rows are joined
+#     into one table: the repeated header appears once, and a row split by a page break
+#     is written as one row.
+#   - Text wrapped over several lines inside a cell is joined with single spaces.
+#     A word or code broken across lines is joined without a space
+#     ("billing:inte" + "rnational" -> "billing:international").
+#   - Deliberate line breaks inside a cell (separate paragraphs, bullet points) are kept
+#     as "\n". Bullets are written as "• ", as printed.
+#   - A merged cell (spanning rows or columns) repeats its text in every cell it covers.
+#   - An empty cell is "".
+#   - Superscript footnote markers are left out ("granted10" -> "granted").
+#   - Everything else (dashes, curly quotes, symbols) is copied as printed. The eval
+#     ignores case, whitespace and typographic differences, as it does for golden quotes.
+
+tables:
+  # ---------------------------------------------------------------------------------
+  - id: t1
+    guide: gst_invoicenow_requirement
+    page: [58, 59, 60, 61, 62, 63]
+    title: "Annex A – Sample Examples of Supplies Invoice Submissions"
+    header:
+      - "Business Term ID"
+      - "Name of MDE"
+      - "Peppol invoice (Type 1A submission)"
+      - "Solution-extracted invoice (Type 2 submission)"
+      - "Aggregated POS or STI transactions (Type 2 submission)"
+    rows:
+      - - "IBT-024"
+        - "Customization ID"
+        - "(Auto-populated by software)\nFor SG Peppol BIS:\nurn:cen.eu:en16931:2017#conformant#urn:fdc:peppol.eu:2017:poacc:billing:international:sg:3.0\nFor PINT SG:\nurn:peppol:pint:billing-1@sg-1"
+        - "(Auto-populated by software)\nFor SG Peppol BIS:\nurn:cen.eu:en16931:2017#conformant#urn:fdc:peppol.eu:2017:poacc:billing:LocalTaxInvoice:sg:1.0\nFor PINT SG:\nurn:peppol:pint:billing-1@sg-1:LocalTaxInvoice:sg:1.0"
+        - "(Auto-populated by software)\nFor SG Peppol BIS:\nurn:cen.eu:en16931:2017#conformant#urn:fdc:peppol.eu:2017:poacc:billing:LocalTaxInvoice:sg:1.0\nFor PINT SG:\nurn:peppol:pint:billing-1@sg-1:LocalTaxInvoice:sg:1.0"
+      - - "IBT-023"
+        - "Profile ID"
+        - "(Auto-populated by software)\nFor SG Peppol BIS:\nurn:fdc:peppol.eu:2017:poacc:billing:01:1.0\nFor PINT SG:\nurn:peppol:bis:billing"
+        - "(Auto-populated by software)\nFor SG Peppol BIS:\nurn:fdc:peppol.eu:2017:poacc:billing:01:1.0\nFor PINT SG:\nurn:peppol:bis:billing"
+        - "(Auto-populated by software)\nFor SG Peppol BIS:\nurn:fdc:peppol.eu:2017:poacc:billing:01:1.0\nFor PINT SG:\nurn:peppol:bis:billing"
+      - ["IBT-001", "Invoice Number", "INV001", "INV001", "INV001"]
+      # Split by the page break between pages 58 and 59.
+      - - "BT-SG-003"
+        - "Doc UUID"
+        - "(Auto-populated by software)\nbfeac3d0-82d8-4195-9d88-53b3547f83a3"
+        - "(Auto-populated by software)\nbfeac3d0-82d8-4195-9d88-53b3547f83a3"
+        - "(Auto-populated by software)\nbfeac3d0-82d8-4195-9d88-53b3547f83a3"
+      - ["IBT-002", "Invoice Issue Date", "2024-11-30", "2024-11-30", "2024-11-30"]
+      - ["IBT-003", "Invoice Type Code", "380", "380", "380"]
+      - ["IBT-005", "Invoice Currency Code", "SGD", "SGD", "SGD"]
+      - - "IBT-034"
+        - "Supplier Endpoint ID"
+        - "(Supplier's Peppol ID)\nSGUEN202012345M"
+        - "(Supplier's Peppol ID)\nSGUEN202012345M"
+        - "(Supplier's Peppol ID)\nSGUEN202012345M"
+      - - "IBT-034-1"
+        - "Supplier Scheme ID"
+        - "(Auto-populated by software)\n0195"
+        - "(Auto-populated by software)\n0195"
+        - "(Auto-populated by software)\n0195"
+      - ["IBT-035", "Supplier Address - Line 1", "55 Abbey Road", "55 Abbey Road", "55 Abbey Road"]
+      - ["IBT-038", "Supplier Address – Postal Code", "345678", "345678", "345678"]
+      - ["IBT-040", "Supplier Address – Country Code", "SG", "SG", "SG"]
+      - ["IBT-031", "Supplier GSTN", "M12345678D", "M12345678D", "M12345678D"]
+      - ["IBT-031-1", "Supplier Tax Scheme ID", "GST", "GST", "GST"]
+      - ["IBT-027", "Supplier Name", "Seller Full Name Pte Ltd", "Seller Full Name Pte Ltd", "Seller Full Name Pte Ltd"]
+      - ["IBT-030", "Supplier UEN", "202012345M", "202012345M", "202012345M"]
+      - - "IBT-049"
+        - "Customer Endpoint ID"
+        - "(Customer's Peppol ID)\nSGUEN201888888A"
+        - "(C5UID + Customer's UEN)\nC5UID201888888A"
+        - "POS"
+      - - "IBT-049-1"
+        - "Customer Scheme ID"
+        - "(Auto-populated by software)\n0195"
+        - "(Auto-populated by software)\n0195"
+        - "(Auto-populated by software)\n0195"
+      - ["IBT-050", "Customer Address - Line 1", "88 Orchard Road", "88 Orchard Road", "POS"]
+      - ["IBT-053", "Customer Address – Postal Code", "020888", "020888", "POS"]
+      - ["IBT-055", "Customer Address – Country Code", "SG", "SG", "SG"]
+      - ["IBT-044", "Customer Name", "Buyer Full Name Pte Ltd", "Buyer Full Name Pte Ltd", "POS"]
+      - ["IBT-047", "Customer UEN", "201888888A", "201888888A", "POS"]
+      - - "IBT-110"
+        - "Total GST Amount"
+        - "175.05"
+        - "175.05"
+        - "(Submit aggregated value recorded in the accounting solution)\n900.00"
+      # First row of page 61: its Business Term ID cell is printed empty (the IBT-110
+      # group is cut by the page break), so it stays "".
+      - ["", "Currency ID for Total GST Amount", "SGD", "SGD", "SGD"]
+      - - "IBT-116"
+        - "Subtotal GST Category Taxable Amount"
+        - "1945.00"
+        - "1945.00"
+        - "(Submit aggregated value recorded in the accounting solution)\n10000.00"
+      - ["IBT-116", "Currency ID for Subtotal GST Category Taxable Amount", "SGD", "SGD", "SGD"]
+      - - "IBT-117"
+        - "Subtotal GST Category Tax Amount"
+        - "175.05"
+        - "175.05"
+        - "(Submit aggregated value recorded in the accounting solution)\n900.00"
+      - ["IBT-117", "Currency ID for Subtotal GST Category Tax Amount", "SGD", "SGD", "SGD"]
+      - ["IBT-118", "Subtotal GST Category Code", "SR", "SR", "SR"]
+      - ["IBT-118-1", "Subtotal GST Category Tax Scheme ID", "GST", "GST", "GST"]
+      - ["IBT-119", "Subtotal GST Category Rate", "9", "9", "9"]
+      - - "IBT-106"
+        - "Sum of Invoice Line Net Amount"
+        - "1945.00"
+        - "1945.00"
+        - "(Submit aggregated value recorded in the accounting solution)\n10000.00"
+      - ["IBT-106", "Currency ID for Sum of Invoice Line Net Amount", "SGD", "SGD", "SGD"]
+      - - "IBT-109"
+        - "Total Amount without GST"
+        - "1945.00"
+        - "1945.00"
+        - "(Submit aggregated value recorded in the accounting solution)\n10000.00"
+      - ["IBT-109", "Currency ID for Invoice Total Amount without GST", "SGD", "SGD", "SGD"]
+      - - "IBT-112"
+        - "Total Amount with GST"
+        - "2120.05"
+        - "2120.05"
+        - "(Submit aggregated value recorded in the accounting solution)\n10900.00"
+      - ["IBT-112", "Currency ID for Total Amount with GST", "SGD", "SGD", "SGD"]
+      - - "IBT-115"
+        - "Amount due for payment"
+        - "2120.05"
+        - "2120.05"
+        - "(Submit aggregated value recorded in the accounting solution)\n10900.00"
+      - ["IBT-115", "Currency ID for Amount due for payment", "SGD", "SGD", "SGD"]
+      - ["IBT-126", "Invoice Line Identifier", "1", "1", "1"]
+      - ["IBT-129", "Quantity", "1", "1", "1"]
+      - ["IBT-130", "Unit", "PC", "PC", "LOT"]
+      # Split by the page break between pages 62 and 63 (the last value, 10000.00, is on 63).
+      - - "IBT-131"
+        - "Invoice Line Net Amount"
+        - "1945.00"
+        - "1945.00"
+        - "(Submit aggregated value recorded in the accounting solution)\n10000.00"
+      # IBT-131 is merged over both rows on page 63, so it is repeated here.
+      - ["IBT-131", "Currency ID for Invoice Line Net Amount", "SGD", "SGD", "SGD"]
+      - - "IBT-153"
+        - "Item Name"
+        - "(Description of the item on the invoice line)\nABC Laptop"
+        - "(Description of the item on the invoice line)\nABC Laptop"
+        - "(Description of aggregated invoice line)\nDaily Sales from XYZ Outlet"
+      - ["IBT-151", "Item GST Category Code", "SR", "SR", "SR"]
+      - ["IBT-152", "Item GST Category Rate", "9", "9", "9"]
+      - ["IBT-167", "Item GST Category Tax Scheme ID", "GST", "GST", "GST"]
+      - - "IBT-146"
+        - "Item Net Price"
+        - "1945.00"
+        - "1945.00"
+        - "(Submit aggregated value recorded in the accounting solution)\n10000.00"
+      - ["IBT-146", "Currency ID for Item Net Price", "SGD", "SGD", "SGD"]
+    notes: >-
+      Six-page table; the header is repeated on every page. Two rows are split by page
+      breaks (Doc UUID on 58/59, IBT-131 on 62/63) and are written as one row. Merged
+      Business Term ID cells (e.g. IBT-116 over the amount and its currency row) are
+      repeated. Long URNs wrap mid-word in the PDF and are joined without spaces.
+      Footnote markers 15-17 (Customer's UEN, Customer Name, Customer UEN) are left out.
+
+  # ---------------------------------------------------------------------------------
+  - id: t2a
+    guide: gst_invoicenow_requirement
+    page: 43
+    title: "Example 24 (continued) – At the line-item level (continued)"
+    header:
+      - "Relevant Business Terms"
+      - "Name of MDE"
+      - "Peppol invoice (Type 1A submission) or Solution-extracted invoice (Type 2 submission)"
+    rows:
+      # Section row spanning all three columns.
+      - ["For the shoes", "For the shoes", "For the shoes"]
+      - ["IBT-126", "Invoice Line Identifier", "3"]
+      - ["IBT-129", "Quantity", "10"]
+      - ["IBT-130", "Unit", "PC"]
+      - ["IBT-131", "Invoice Line Net Amount", "400.00"]
+      - ["IBT-131", "Currency ID for Invoice Line Net Amount", "SGD"]
+      - ["IBT-153", "Item Name", "Shoes"]
+      - ["IBT-151", "Item GST Category Code", "ZR"]
+      - ["IBT-152", "Item GST Category Rate", "0"]
+      - ["IBT-167", "Item GST Category Tax Scheme ID", "GST"]
+      - ["IBT-146", "Item Net Price", "40.00"]
+    notes: >-
+      First of two tables on page 43. It continues a table from page 42, but page 43
+      repeats the header, so only the page 43 part is used. "For the shoes" is a section
+      row spanning all columns; IBT-131 is merged over two rows.
+
+  - id: t2b
+    guide: gst_invoicenow_requirement
+    page: 43
+    title: "Example 24 (continued) – At the subtotal level"
+    header:
+      - "Relevant Business Terms"
+      - "Name of MDE"
+      - "Peppol invoice (Type 1A submission) or Solution-extracted invoice (Type 2 submission)"
+    rows:
+      - ["For all standard-rated supplies", "For all standard-rated supplies", "For all standard-rated supplies"]
+      - ["IBT-116", "Subtotal GST Category Taxable Amount", "300.00"]
+      - ["IBT-116", "Currency ID for Subtotal GST Category Taxable Amount", "SGD"]
+      - ["IBT-117", "Subtotal GST Category Tax Amount", "27.00"]
+      - ["IBT-117", "Currency ID for Subtotal GST Category Tax Amount", "SGD"]
+      - ["IBT-118", "Subtotal GST Category Code", "SR"]
+      - ["IBT-118-1", "Subtotal GST Category Tax Scheme ID", "GST"]
+      - ["IBT-119", "Subtotal GST Category Rate", "9"]
+      - ["For all zero-rated supplies", "For all zero-rated supplies", "For all zero-rated supplies"]
+      - ["IBT-116", "Subtotal GST Category Taxable Amount", "400.00"]
+      # In this block the currency rows are NOT merged with the row above: their first
+      # cell is printed empty, with its own border.
+      - ["", "Currency ID for Subtotal GST Category Taxable Amount", "SGD"]
+      - ["IBT-117", "Subtotal GST Category Tax Amount", "0.00"]
+      - ["", "Currency ID for Subtotal GST Category Tax Amount", "SGD"]
+      - ["IBT-118", "Subtotal GST Category Code", "ZR"]
+      - ["IBT-118-1", "Subtotal GST Category Tax Scheme ID", "GST"]
+      - ["IBT-119", "Subtotal GST Category Rate", "0"]
+    notes: >-
+      Second table on page 43. Two section rows span all columns. IBT-116 and IBT-117
+      are merged over two rows in the standard-rated block but not in the zero-rated
+      block, where the first cell of the currency rows is empty.
+
+  # ---------------------------------------------------------------------------------
+  - id: t3
+    guide: gst_invoicenow_requirement
+    page: 16
+    title: "Excluded Businesses (paragraph 5.25)"
+    # The header is one cell spanning both columns.
+    header: ["Excluded Businesses", "Excluded Businesses"]
+    rows:
+      - - "Overseas entities"
+        - "This refers to the following groups of GST-registered businesses:\n• Overseas businesses that are required to appoint local agents (i.e. section 33(1) agents) to handle their GST matters; and\n• Overseas Vendors that are registered for GST under the Overseas Vendor Registration (“OVR”) Pay-only regime and OVR full regime.\nFor the avoidance of doubt, the following GST-registered businesses are not regarded as an overseas entity and are required to comply with the GST InvoiceNow Requirement:\n• Overseas businesses (e.g. foreign-incorporated company) with a local branch or establishment in Singapore; and\n• Local businesses in Singapore with an overseas branch or establishment."
+      - - "Businesses that are liable to register for GST wholly due to the Reverse Charge regime"
+        - "Refers to businesses that are liable to register for GST solely by virtue of the imported services that they are making, and/ or importation of Low-Value Goods (“LVG”) due to reverse charge (“RC”) rules.\nFor the avoidance of doubt, businesses that make some RC transactions but did not register for GST solely by virtue of the RC rules will not be classified as “Excluded Businesses”. Such businesses must comply with the GST InvoiceNow Requirement.\nPlease refer to Annex D for more details on determining whether your business qualifies as an Excluded Business."
+    notes: >-
+      Two-column table with a spanning header and long cells holding paragraphs and
+      bullet lists. Footnote marker 1 (after "rules") is left out.
+
+  # ---------------------------------------------------------------------------------
+  - id: t4
+    guide: gst_property_owners_holding_companies
+    page: [15, 16]
+    title: "GST treatment of OTP with nominee clause (paragraph 7.14)"
+    header:
+      - "Scenario"
+      - "Supply of OTP by the Seller"
+      - "Whether there is subsequent supply made by you (the named purchaser)"
+    rows:
+      - - "Nominee not yet incorporated at the time the OTP was granted"
+        - "The supply of the OTP is made to you. As the nominee did not exist at the time the OTP was granted, the nominee could not have been the recipient of the supply.\nThe GST-registered Seller should issue a tax invoice to you for the option fee."
+        - "You will be regarded as making a subsequent supply of the right to exercise the OTP to the nominee if you receive consideration (whether directly or indirectly) from the nominee for the recovery of the option fee.\nAccordingly, if you are GST-registered, you have to charge and account for GST on the consideration received (including any mark-up) and issue a tax invoice to the nominee.\nIf you did not recover the option fee or receive any other consideration from the nominee, no supply is made by you to the nominee."
+      # The third column is one cell merged over this row and the row above.
+      # The second column is split by the page break between pages 15 and 16.
+      - - "Nominee exists at the time the OTP was granted"
+        - "Where you act as a principal to acquire the OTP as the named purchaser, the supply of the OTP is made to you.\nThe GST-registered Seller should issue a tax invoice to you for the option fee."
+        - "You will be regarded as making a subsequent supply of the right to exercise the OTP to the nominee if you receive consideration (whether directly or indirectly) from the nominee for the recovery of the option fee.\nAccordingly, if you are GST-registered, you have to charge and account for GST on the consideration received (including any mark-up) and issue a tax invoice to the nominee.\nIf you did not recover the option fee or receive any other consideration from the nominee, no supply is made by you to the nominee."
+      # The first column ("Nominee exists ...") is merged over this row and the row above.
+      - - "Nominee exists at the time the OTP was granted"
+        - "Where you act as an agent of the nominee to acquire the OTP, the supply of the OTP is made to the nominee.\nThe GST-registered Seller should issue a tax invoice to the nominee for the option fee."
+        - "No supply is made by you to the nominee. The recovery of the option fee from the nominee is treated a disbursement.\nHowever, if you impose a mark-up on the amount recovered, the mark-up forms consideration for your supply of services to the nominee. If you are GST-registered, you have to charge and account for GST on the mark-up."
+    notes: >-
+      Hardest layout of the five: cells merged in both directions (third column over
+      rows 1-2, first column over rows 2-3) and a page break inside row 2. Footnote
+      markers 10, 11 and 12 are left out. "treated a disbursement" is as printed.
+
+  # ---------------------------------------------------------------------------------
+  - id: t5
+    guide: gst_property_owners_holding_companies
+    page: [34, 35]
+    title: "12 Updates and amendments"
+    header: ["", "Date of amendment", "Amendments made"]
+    rows:
+      - - "1"
+        - "29 Oct 2015"
+        - "• Amended paragraph 8.3 on leasing business.\n• Amended paragraphs 8.9 and 8.10 on rent-free periods."
+      - - "2"
+        - "1 Jan 2018"
+        - "• Amended para 5.1 to 5.4 on the definition of residential properties.\n• New paragraph 8.16 on double rent.\n• Amended paragraph 8.27 on annual value in valuation list.\n• Amended paragraph 9.3 on ratio formula.\n• Other editorial changes."
+      - - "3"
+        - "12 Jul 2019"
+        - "• Amended paragraph 8.3 on leasing business.\n• New paragraph 8.4 on leasing business.\n• Inserted Example 3 on furnished residential property.\n• Amended paragraph 8.25 on furnished residential property.\n• Amended Example 5 on serviced apartment.\n• Other editorial changes."
+      - - "4"
+        - "16 Sep 2019"
+        - "• New paragraphs 2.5, 2.6, 4.3, 6.7, 6.8, 9.4 and 9.6 on imported services.\n• Amended paragraph 6.1 on registration liability."
+      - - "5"
+        - "8 Jan 2021"
+        - "• Amended para 8.19 to provide for clarity that the use of security deposit to set-off the repair cost is treated as GST inclusive.\n• Inserted Example 3 on security deposit set-off.\n• Inserted Para 8.33 and 8.34 on workers’ dormitories.\n• Other editorial changes."
+      # Split by the page break between pages 34 and 35 (mid-sentence in the third bullet).
+      - - "6"
+        - "30 Sep 2022"
+        - "• Inserted paragraph 2.6 and amended paragraph 4.3 to explain the requirement to apply reverse charge to imported low-value goods.\n• Amended paragraph 6.7 to include the value of imported low-value goods purchased in considering the liability to register for GST under reverse charge with effect from 1 Jan 2023.\n• Amended paragraph 9.4 to explain that value of imported low-value goods purchased should be excluded from both the numerator and denominator of the residual input tax apportionment formula with effect from 1 Jan 2023.\n• Amended paragraph 9.6 to include input tax claims incurred on low-value goods.\n• Amended paragraph 11 on contact information.\n• Editorial amendments to paragraph 6.8."
+      - - "7"
+        - "1 Jan 2023"
+        - "• Revised paragraph 3.9, Example 3, 5, 6 and 7 to update GST rate."
+      - - "8"
+        - "1 Jan 2024"
+        - "• Revised paragraph 3.9, Example 3, 5, 6 and 7 to update GST rate."
+      - - "9"
+        - "7 Aug 2026"
+        - "• Revised paragraph 7.10 and inserted paragraphs 7.11 to 7.15 and 9.10 to 9.13 to clarify on the GST treatment of OTP with nominee clause."
+    notes: >-
+      Three-column table with an empty first header cell and bullet lists in the last
+      column. Row 6 is split mid-sentence by the page break between pages 34 and 35.

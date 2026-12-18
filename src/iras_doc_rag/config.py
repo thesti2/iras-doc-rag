@@ -39,6 +39,12 @@ class LLMConfig(BaseModel):
     # Thinking budget for reasoning models: "none" turns thinking off (much faster locally),
     # "low" / "medium" / "high" turn it on. None = the model's default.
     reasoning_effort: str | None = None
+    # Ollama only: context window in tokens. None = Ollama's own default, which is set in
+    # the Ollama app and can be far larger than needed (it costs GPU memory).
+    num_ctx: int | None = None
+    # Longest reply allowed, in tokens. None = the client's default (RAGAS uses 1024, too
+    # short for the judge's claim-by-claim verdicts on a long answer).
+    max_tokens: int | None = None
 
 
 class EvalConfig(BaseModel):

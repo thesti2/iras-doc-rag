@@ -1,0 +1,69 @@
+{
+  "config": "docling",
+  "k": 5,
+  "run_at": "2026-12-18T17:15:58+00:00",
+  "questions": 12,
+  "chunks_in_index": 233,
+  "overall": {
+    "strict": {
+      "recall@5": 0.7917,
+      "mrr": 0.5653,
+      "ndcg@5": 0.6177
+    },
+    "lenient": {
+      "recall@5": 0.8333,
+      "mrr": 0.5861,
+      "ndcg@5": 0.6397
+    }
+  },
+  "by_type": {
+    "multi_hop": {
+      "strict": {
+        "recall@5": 0.25,
+        "mrr": 0.125,
+        "ndcg@5": 0.132
+      },
+      "lenient": {
+        "recall@5": 0.5,
+        "mrr": 0.25,
+        "ndcg@5": 0.2641
+      }
+    },
+    "pronoun": {
+      "strict": {
+        "recall@5": 0.5,
+        "mrr": 0.1667,
+        "ndcg@5": 0.25
+      },
+      "lenient": {
+        "recall@5": 0.5,
+        "mrr": 0.1667,
+        "ndcg@5": 0.25
+      }
+    },
+    "simple": {
+      "strict": {
+        "recall@5": 1.0,
+        "mrr": 0.9,
+        "ndcg@5": 0.9262
+      },
+      "lenient": {
+        "recall@5": 1.0,
+        "mrr": 0.9,
+        "ndcg@5": 0.9262
+      }
+    },
+    "table": {
+      "strict": {
+        "recall@5": 1.0,
+        "mrr": 0.5667,
+        "ndcg@5": 0.6726
+      },
+      "lenient": {
+        "recall@5": 1.0,
+        "mrr": 0.5667,
+        "ndcg@5": 0.6726
+      }
+    }
+  }
+}

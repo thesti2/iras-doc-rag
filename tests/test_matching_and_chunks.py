@@ -60,3 +60,8 @@ def test_match_source_strict_and_lenient():
     match = match_source(label, chunks)
     assert match.strict == [chunks[0].chunk_id, chunks[2].chunk_id]
     assert match.lenient == [chunks[0].chunk_id, chunks[1].chunk_id]
+
+
+def test_quote_matches_a_markdown_table_row():
+    table = "| Code | Rate | Description |\n|---|---|---|\n| ZR | 0% | Zero-rated supplies |"
+    assert contains_quote("ZR 0% Zero-rated supplies", table)

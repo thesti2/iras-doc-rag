@@ -1,0 +1,366 @@
+[
+  {
+    "id": "q01",
+    "type": "simple",
+    "question": "What is the minimum age to claim a GST refund under the Tourist Refund Scheme?",
+    "answer": "To be eligible for a GST refund under the Tourist Refund Scheme, you must be 16 years of age or above on the date of the purchase [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page_start": 6,
+        "page_end": 6,
+        "section": "4 Determine Eligibility for a Refund under the TRS"
+      }
+    ],
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8706105353744823,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q02",
+    "type": "simple",
+    "question": "If I choose a credit card refund at the eTRS kiosk, how long does it take to receive the GST refund?",
+    "answer": "If you choose a credit card refund at the eTRS kiosk, the refund will be paid to your specified credit card within 10 days [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page_start": 9,
+        "page_end": 9,
+        "section": "9 Steps to Obtain Tourist Refund when Departing from Singapore at the Airport > 9.2 Please proceed to the eTRS self-help kiosk to apply for your GST refund. At the kiosk, you will be asked to:"
+      }
+    ],
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7966150371303454,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q03",
+    "type": "simple",
+    "question": "At what level of taxable supplies does a property owner have to register for GST?",
+    "answer": "A property owner has to register for GST if their taxable supplies at the end of any calendar year exceed S$1 million [2]. Additionally, if you are making taxable supplies and expect to make taxable supplies exceeding S$1 million in the next 12 months, you are also required to register [2]. \n\nWith effect from 1 Jan 2023, a property owner is also required to register for GST if they import or expect to import services and low-value goods under the scope of reverse charge exceeding S$1 million in a 12-month period [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 11,
+        "page_end": 11,
+        "section": "6 Do I have to register for GST?"
+      },
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 12,
+        "page_end": 12,
+        "section": "6 Do I have to register for GST?"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8178738246349226,
+      "context_precision": 0.49999999995,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q04",
+    "type": "simple",
+    "question": "By when must invoice data be submitted to IRAS under the GST InvoiceNow Requirement?",
+    "answer": "Under the GST InvoiceNow Requirement, invoice data must be submitted to IRAS by the earlier of:\n(a) The date on which the relevant GST return is filed; and\n(b) The filing due date of the relevant GST return [1].\n\nThe \"relevant GST return\" refers to the GST return covering the prescribed accounting period when the date of the transaction occurs [1].\n\nFor specific scenarios:\n- For Peppol invoices issued under Type 1A, invoice data is generally transmitted to IRAS on a real-time or near real-time basis as and when the invoice data is successfully transmitted to the customer via the InvoiceNow network [1].\n- For Solution-extracted invoice data submitted under Types 1B, 2, and 3, businesses must make submissions on a regular basis (e.g., weekly, monthly) within the prescribed timeline [1].\n- Businesses should work with their IRSPs or APs to perform necessary submissions to avoid late submission [1].\n\nAdditionally, invoice data for transactions that fall on and after the date the business becomes GST-registered must be submitted [3]. Businesses are not required to submit invoice data for pre-registration GST claims on purchases [3]. For advance payments where a pro-forma invoice is issued before a tax invoice, the invoice data based on the issuance of the tax invoice must be submitted by the earlier of the filing date and filing due date of the relevant GST return [4].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 27,
+        "page_end": 28,
+        "section": "8 Due Date for Submitting Invoice Data"
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 29,
+        "page_end": 29,
+        "section": "8 Due Date for Submitting Invoice Data > Example 13"
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 32,
+        "page_end": 32,
+        "section": "8 Due Date for Submitting Invoice Data > Advance Payments > Example 17"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.3333333333333333,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9724540201173045,
+      "context_precision": 0.999999999975,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q05",
+    "type": "simple",
+    "question": "How many documents can one bulk submission data package contain under InvoiceNow?",
+    "answer": "One bulk submission data package can contain a maximum of 10 documents of the same invoice type (e.g., up to 10 invoices or 10 credit notes) [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 27,
+        "page_end": 27,
+        "section": "7 Scope of Invoice Data to Submit > Bulk Submission of Invoice Data"
+      }
+    ],
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8403206821484975,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q06",
+    "type": "table",
+    "question": "In the payment schedule for commercial property under development, what percentage is payable on completion of the reinforced concrete framework of the unit?",
+    "answer": "On completion of the reinforced concrete framework of the unit, 10% is payable [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 38,
+        "page_end": 38,
+        "section": "12 Updates and amendments"
+      }
+    ],
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8224961655937412,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q07",
+    "type": "table",
+    "question": "Which GST category code and GST rate are used for zero-rated supplies in InvoiceNow?",
+    "answer": "For zero-rated supplies in InvoiceNow, the GST category code is **ZR** and the GST rate is **0%** [2].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 82,
+        "page_end": 82,
+        "section": "Annex E - GST Category Codes Accepted by IRAS"
+      }
+    ],
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9809973924366248,
+      "context_precision": 0.499999999975,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q08",
+    "type": "table",
+    "question": "Which GST category code is used for imported services and low-value goods accounted for by the GST-registered customer under reverse charge, and at what rate?",
+    "answer": "The GST category code used for imported services and low-value goods (LVG) accounted for by the GST-registered customer under reverse charge is **SRRC** or **TXRC-TS**, both at a rate of **9%** [4][3]. \n\nAdditionally, if these purchases are directly attributable to Regulation 33 exempt supplies, the code used is **TXRC-ESS** (also at 9%) [5]. If they are directly attributable to non-Regulation 33 exempt supplies, the code is **TXRC-N33** (also at 9%) [5]. For residual cases, the code is **TXRC-RE** (also at 9%) [5].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 81,
+        "page_end": 81,
+        "section": "Annex E - GST Category Codes Accepted by IRAS"
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 82,
+        "page_end": 83,
+        "section": "Annex E - GST Category Codes Accepted by IRAS > Supplies made by non-GST registered business"
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 84,
+        "page_end": 84,
+        "section": "Annex E - GST Category Codes Accepted by IRAS > Supplies made by non-GST registered business"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.3333333333333333,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": null,
+      "answer_relevancy": 0.800607399482125,
+      "context_precision": 0.249999999975,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q09",
+    "type": "multi_hop",
+    "question": "A property holding company's taxable supplies will exceed the GST registration threshold, so it must register for GST compulsorily. What is the threshold, and from when do new compulsory GST registrants have to submit invoice data via InvoiceNow?",
+    "answer": "Based on the provided sources, the specific GST registration threshold amount is **not found** in the guides. The documents only mention a supply limit of **$200,000** in the context of businesses that are *exempt* from the GST InvoiceNow Requirement [2], rather than defining the compulsory registration threshold itself.\n\nRegarding when new compulsory GST registrants must submit invoice data via InvoiceNow:\nThe guides state that if a company applies for compulsory GST registration on or after **1 Apr 2028**, it is required to adopt the GST InvoiceNow Requirement and begin submitting invoice data to IRAS from its **effective GST registration date** [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 13,
+        "page_end": 13,
+        "section": "5 GST InvoiceNow Requirement > Existing GST-Registered Businesses that Make Total Annual Supplies of \u2264 $200,000 > Example 4"
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 12,
+        "page_end": 12,
+        "section": "5 GST InvoiceNow Requirement > Businesses that Register for GST on a Compulsory Basis from 1 Apr 2028 > Example 3"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "scope_handling": 1,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.8085365443034457,
+      "context_precision": 0.0,
+      "context_recall": 0.5
+    }
+  },
+  {
+    "id": "q10",
+    "type": "multi_hop",
+    "question": "Is the sale of a non-residential property subject to GST, and which GST category code and rate would a GST-registered seller use for it when submitting invoice data via InvoiceNow?",
+    "answer": "Based on the provided sources:\n\n**Is the sale of a non-residential property subject to GST?**\nYes. You have to account for GST on the sale price of a non-residential property at the prevailing GST rate [3]. If the sale is not conducted at arm's length, you must account for GST based on the open market value of the property [3]. For mixed-use properties, you must charge and account for GST on the part of the selling price attributable to the non-residential portion [2].\n\n**Which GST category code and rate would a GST-registered seller use?**\nThe sources do not specify a unique GST category code or rate exclusively for the sale of non-residential properties. Instead, they list general codes for standard-rated supplies:\n*   **Standard-rated supplies (SR):** The GST category code is **SR** and the GST rate is **9%** [1]. This applies to standard-rated supplies of goods or services [1].\n*   **Other scenarios:** If the supply falls under specific schemes where GST need not be charged or is accounted for on a different basis, the code would be **NA** with a rate listed as **NA 21** in the source text (though this appears to be a formatting artifact in the source indicating \"Not Applicable\" or a specific scheme note) [1].\n*   **Reverse Charge:** If the supply is imported services or Low-Value Goods accountable by the customer under reverse charge, the code is **SRRC** and the rate is **9%** [1].\n\nThe guides do not provide a specific code distinct from the standard \"SR\" (9%) for the general sale of non-residential property.",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 13,
+        "page_end": 13,
+        "section": "7 GST on sale of property > How to account for GST?"
+      },
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 18,
+        "page_end": 19,
+        "section": "7 GST on sale of property > How to account for GST on the sale of a mixed-use property?"
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 81,
+        "page_end": 81,
+        "section": "Annex E - GST Category Codes Accepted by IRAS"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.3333333333333333,
+      "citation_recall": 0.5,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7723898834068819,
+      "context_precision": 0.0,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q11",
+    "type": "pronoun",
+    "question": "How much do I need to spend to qualify for this scheme?",
+    "answer": "To qualify for the Tourist Refund Scheme (TRS), you must spend at least SGD100 (including GST) on goods [3]. You may accumulate up to 3 same-day invoices/receipts from retailers bearing the same GST registration number and shop name to meet this minimum purchase amount [3].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 25,
+        "page_end": 25,
+        "section": "7 Scope of Invoice Data to Submit > Submission of Purchase Invoice Data where Input Tax is not Claimed in Full > Example 9"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.5380900544970226,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q12",
+    "type": "pronoun",
+    "question": "What if it is sold together with furniture and fittings?",
+    "answer": "If a residential property is sold together with furniture and fittings, only the sale of the bare residential property is exempt from GST, while GST is chargeable on the sale of the furniture and fittings [5]. The sale of an unfurnished residential property is not subject to GST, but any furniture, furnishing, fittings, appliances, and effects sold together with the residential unit are subject to GST [1]. You are required to charge GST on these items based on their open market value or costs [1].",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 5,
+        "page_end": 5,
+        "section": "2 At a glance"
+      },
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 19,
+        "page_end": 19,
+        "section": "7 GST on sale of property > Do I have to charge GST on the sale of a furnished residential property?"
+      }
+    ],
+    "scores": {
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6616278954223269,
+      "context_precision": 0.8666666666377778,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q13",
+    "type": "out_of_scope",
+    "question": "What is the maximum SRS contribution I can claim as income tax relief each year?",
+    "answer": "Not found in the guides.",
+    "found": false,
+    "citations": [],
+    "scores": {
+      "scope_handling": 1
+    }
+  },
+  {
+    "id": "q14",
+    "type": "out_of_scope",
+    "question": "What are the property tax rates for an owner-occupied residential home?",
+    "answer": "Not found in the guides.",
+    "found": false,
+    "citations": [],
+    "scores": {
+      "scope_handling": 1
+    }
+  }
+]
