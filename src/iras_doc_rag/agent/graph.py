@@ -17,7 +17,7 @@ from iras_doc_rag.agent.nodes import AgentNodes
 from iras_doc_rag.agent.state import AgentState
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.llm import build_chat_model
-from iras_doc_rag.models import Answer
+from iras_doc_rag.models import Answer, SearchFilter
 from iras_doc_rag.rag import citations_from_markers, is_not_found
 from iras_doc_rag.retrieval.retriever import Retriever
 from iras_doc_rag.sources import load_sources
@@ -66,6 +66,7 @@ class AgentRAG:
         guides = load_sources(cfg.path(cfg.sources))
         if cfg.retriever.latest_only:
             guides = [g for g in guides if g.is_latest]
+        self.default_filters = cfg.retriever.filters()
         decider_cfg = cfg.llm.model_copy(update={"max_tokens": DECISION_MAX_TOKENS})
         self.graph = build_graph(
             AgentNodes(
@@ -77,8 +78,19 @@ class AgentRAG:
             )
         )
 
-    def answer(self, question: str, history: list[dict] | None = None) -> Answer:
-        state = self.graph.invoke({"question": question, "history": history or []})
+    def answer(
+        self,
+        question: str,
+        history: list[dict] | None = None,
+        filters: SearchFilter | None = None,
+    ) -> Answer:
+        state = self.graph.invoke(
+            {
+                "question": question,
+                "history": history or [],
+                "filters": filters or self.default_filters,
+            }
+        )
         text, sources = state["text"], state.get("sources", [])
         # Greetings and clarifying questions are replies, not answers from the guides.
         found = state["route"] == "retrieve" and not is_not_found(text)

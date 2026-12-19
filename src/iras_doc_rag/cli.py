@@ -7,6 +7,9 @@ Commands:
   eval-retrieval   recall@k, MRR, nDCG@k on the golden set
   eval-answers     RAGAS + citation eval on the golden set, as a LangSmith experiment
   eval-tables      table extraction accuracy, PyPDF vs Docling (needs a docling ingest first)
+  serve            start the API on http://127.0.0.1:8000 (docs at /docs)
+  eval-api         ask the golden questions through a running API; checks quality and cache
+  eval-security    PII masking and prompt-injection blocking on labelled samples
   eval-context     recall@k with vs without contextual chunks (compares two or more configs)
 """
 
@@ -50,6 +53,17 @@ def main(argv: list[str] | None = None) -> None:
         default=["configs/docling.yaml", "configs/docling_context.yaml"],
     )
 
+    serve = sub.add_parser("serve", help="start the API")
+    serve.add_argument("--config", help="default: API_CONFIG in .env, else agent_rerank_fused")
+    # Only this machine by default; the Docker image passes 0.0.0.0.
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+
+    api = sub.add_parser("eval-api", help="golden questions through a running API")
+    api.add_argument("--config", help="the config the API runs (to compare with its results)")
+    api.add_argument("--url", default="http://127.0.0.1:8000")
+    sub.add_parser("eval-security", help="PII masking and prompt-injection blocking")
+
     ask = sub.add_parser("ask", help="answer one question")
     ask.add_argument("question")
     ask.add_argument("--config", default=DEFAULT_CONFIG)
@@ -58,7 +72,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     # Imports are local so `--help` and `download` stay fast and need no API keys.
-    from iras_doc_rag.settings import DATA_DIR, configure_langsmith
+    from iras_doc_rag.settings import DATA_DIR, configure_langsmith, get_settings
 
     if args.command == "download":
         from iras_doc_rag.ingest.download import download_sources
@@ -90,8 +104,38 @@ def main(argv: list[str] | None = None) -> None:
         print((CONTEXT_RESULTS_DIR / "recall_at_k.md").read_text(encoding="utf-8"))
         return
 
+    if args.command == "eval-security":
+        from iras_doc_rag.eval.golden import load_golden_set
+        from iras_doc_rag.eval.security_eval import run_security_eval
+        from iras_doc_rag.sources import load_sources
+
+        cfg = load_config(DEFAULT_CONFIG)
+        known = {s.id for s in load_sources(cfg.path(cfg.sources))}
+        items = load_golden_set(cfg.path(cfg.eval.golden_set), known)
+        texts = [t for i in items for t in (i.question, *(turn.content for turn in i.history))]
+        print(json.dumps(run_security_eval(texts), indent=2, ensure_ascii=False))
+        return
+
+    if args.command in ("serve", "eval-api") and args.config is None:
+        args.config = get_settings().api_config
     cfg = load_config(args.config)
     configure_langsmith()
+
+    if args.command == "serve":
+        import uvicorn
+
+        from iras_doc_rag.api.app import create_app
+        from iras_doc_rag.api.logs import setup_logging
+
+        setup_logging()
+        # log_config=None: keep our JSON logging instead of uvicorn's own format.
+        uvicorn.run(create_app(cfg), host=args.host, port=args.port, log_config=None)
+        return
+    if args.command == "eval-api":
+        from iras_doc_rag.eval.api_eval import run_api_eval
+
+        print(json.dumps(run_api_eval(cfg, args.url), indent=2))
+        return
 
     if args.command == "ingest":
         from iras_doc_rag.ingest.indexer import ingest

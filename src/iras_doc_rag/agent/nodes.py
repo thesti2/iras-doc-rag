@@ -27,7 +27,7 @@ from iras_doc_rag.agent.state import (
     merge_sources,
 )
 from iras_doc_rag.config import AgentConfig
-from iras_doc_rag.models import SearchHit, SourceDoc
+from iras_doc_rag.models import SearchFilter, SearchHit, SourceDoc
 from iras_doc_rag.rag import NOT_FOUND, citations_from_markers, format_sources, is_not_found
 from iras_doc_rag.retrieval.retriever import Retriever
 
@@ -100,14 +100,17 @@ class AgentNodes:
 
     def search(self, state: AgentState) -> dict:
         """Search for every part that has no relevant chunks yet."""
-        parts = [p if p.relevant else self._search_part(p) for p in state["parts"]]
+        filters = state["filters"]
+        parts = [p if p.relevant else self._search_part(p, filters) for p in state["parts"]]
         return {"parts": parts, "searches": state["searches"] + 1}
 
-    def _search_part(self, part: SubQuestion) -> SubQuestion:
-        # Narrow the configured filter (e.g. latest editions only); never replace it.
-        filters = self.retriever.filters
-        if part.guides:
-            filters = replace(filters, source_ids=part.guides)
+    def _search_part(self, part: SubQuestion, filters: SearchFilter) -> SubQuestion:
+        # The agent's guide choice may narrow the filter but never widen it: if the user asked
+        # for other guides than the agent picked, the user's choice stands.
+        allowed = filters.source_ids
+        guides = tuple(g for g in part.guides if not allowed or g in allowed)
+        if guides:
+            filters = replace(filters, source_ids=guides)
         hits = self.retriever.retrieve(part.query, filters=filters)
         return replace(part, candidates=tuple(hits))
 

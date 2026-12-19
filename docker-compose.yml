@@ -3,7 +3,9 @@
 #
 #   paradedb   Postgres + pgvector (dense search) + pg_search (BM25)
 #   reranker   BAAI/bge-reranker-v2-m3 served by Hugging Face Text Embeddings Inference
-# Phase 5 adds the FastAPI app.
+#   api        the FastAPI app (Dockerfile): http://localhost:8000/docs
+#
+# Ollama is not a service here: it runs on this machine, where it has the GPU.
 
 services:
   paradedb:
@@ -44,6 +46,54 @@ services:
       - reranker_models:/data
     restart: unless-stopped
 
+  api:
+    build: .
+    image: iras-doc-rag-api
+    container_name: iras-api
+    environment:
+      # Inside Docker the other services are reached by name, not through localhost.
+      POSTGRES_HOST: paradedb
+      POSTGRES_PORT: 5432
+      RERANKER_URL: http://reranker:80
+      OLLAMA_BASE_URL: ${API_OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-iras_rag}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-true}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-iras-doc-rag}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+      API_CONFIG: ${API_CONFIG:-configs/agent_rerank_fused.yaml}
+      API_CACHE_TTL_SECONDS: ${API_CACHE_TTL_SECONDS:-3600}
+      API_MAX_CONCURRENT: ${API_MAX_CONCURRENT:-1}
+      API_MAX_WAIT_SECONDS: ${API_MAX_WAIT_SECONDS:-60}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # built into Docker Desktop, needed on Linux
+    ports:
+      # 127.0.0.1 = reachable from this machine only; the API has no login.
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - api_cache:/app/data/cache
+    depends_on:
+      paradedb:
+        condition: service_healthy
+      reranker:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=15)"
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   paradedb_data:
   reranker_models:
+  api_cache:

@@ -15,7 +15,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.interfaces import RAGPipeline
 from iras_doc_rag.llm import build_chat_model
-from iras_doc_rag.models import Answer, Citation, SearchHit
+from iras_doc_rag.models import Answer, Citation, SearchFilter, SearchHit
 from iras_doc_rag.retrieval.retriever import Retriever
 
 NOT_FOUND = "Not found in the guides."
@@ -78,9 +78,14 @@ class BaselineRAG:
         self.retriever = Retriever.from_config(cfg)
         self.llm = build_chat_model(cfg.llm)
 
-    def answer(self, question: str, history: list[dict] | None = None) -> Answer:
+    def answer(
+        self,
+        question: str,
+        history: list[dict] | None = None,
+        filters: SearchFilter | None = None,
+    ) -> Answer:
         # `history` is ignored: resolving follow-ups ("this scheme") is the agent's job.
-        hits = self.retriever.retrieve(question)
+        hits = self.retriever.retrieve(question, filters=filters)
         messages = [
             SystemMessage(SYSTEM_PROMPT),
             HumanMessage(f"Sources:\n\n{format_sources(hits)}\n\nQuestion: {question}"),

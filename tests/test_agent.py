@@ -66,10 +66,11 @@ class FakeRetriever:
         return self.before[chunk.text].chunk if chunk.text in self.before else None
 
 
-def run(retriever, replies, drafts=(), question="q?", **limits):
+def run(retriever, replies, drafts=(), question="q?", filters=None, **limits):
     llm = FakeLLM({RouteReply: [RouteReply(route="retrieve", reply="")], **replies}, drafts)
     graph = build_graph(AgentNodes(retriever, llm, llm, GUIDES, AgentConfig(**limits)))
-    return graph.invoke({"question": question, "history": []}), llm
+    state = {"question": question, "history": [], "filters": filters or retriever.filters}
+    return graph.invoke(state), llm
 
 
 def plan(*parts: tuple[str, list[str]]) -> RewriteReply:
@@ -114,6 +115,22 @@ def test_each_part_is_searched_in_its_own_guide_and_keeps_the_latest_only_filter
     ]
     assert state["sources"] == [a, b]
     assert state["grounded"] is True
+
+
+def test_the_agent_never_searches_outside_the_guides_the_user_asked_for():
+    retriever = FakeRetriever([hit("a")])
+    only_trs = SearchFilter(latest_only=True, source_ids=("trs",))
+    run(
+        retriever,
+        {
+            RewriteReply: [plan(("q?", ["prop"]))],  # the agent picks another guide
+            GradeReply: [GradeReply(relevant=[1])],
+            GroundingReply: [GROUNDED],
+        },
+        ["A [1]."],
+        filters=only_trs,
+    )
+    assert retriever.calls == [("q?", only_trs)]
 
 
 def test_only_the_part_without_relevant_chunks_is_searched_again_without_its_guide_filter():

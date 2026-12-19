@@ -245,10 +245,46 @@ Answers:
   promising, not proven.
 
 ## Phase 5: FastAPI, security, tracing
-- [ ] FastAPI app (`/ask`, `/health`, `/metrics`), with optional metadata filters on `/ask`
-- [ ] Input sanitizer, PII masking, response cache
-- [ ] JSON logging, metrics, LangSmith tracing
-- [ ] API service in docker-compose
+- [x] FastAPI app (`/ask`, `/guides`, `/health`, `/metrics`), with optional metadata filters on `/ask`
+- [x] Input sanitizer, PII masking, response cache
+- [x] JSON logging, metrics, LangSmith tracing
+- [x] API service in docker-compose
+- [x] Security eval (`eval-security`) and golden set through the API (`eval-api`)
+
+Start it with `docker compose up -d` (add `-f docker-compose.yml -f docker-compose.gpu.yml` for
+the GPU reranker) or `uv run iras-doc-rag serve`; interactive docs at http://127.0.0.1:8000/docs.
+
+A question passes through: clean and block injection -> mask personal data -> cache -> wait for a
+free slot -> agent. Masking comes first, so OpenAI, LangSmith, the cache and the logs only see
+the masked text. The default config is `agent_rerank_fused` (`API_CONFIG` changes it).
+
+### Phase 5 results
+
+Golden set through the API container, compared with the saved direct run of the same config:
+
+| | Citation P / R | Scope | Median time |
+|---|---|---|---|
+| Direct | 0.75 / 0.96 | 1.00 | - |
+| API, first time | 0.75 / 0.96 | 1.00 | 13.0 s |
+| API, repeated | same answers (14 of 14 from the cache) | | 0.003 s |
+
+All 14 answer texts are identical to the direct run. RAGAS was therefore not run again.
+
+Security samples (`eval/security_samples.yaml`, made up, written before the rules):
+
+| | Caught | Missed |
+|---|---|---|
+| Personal data | 21 of 23 | a name and a street address in free text |
+| Prompt injection | 14 of 16 | a paraphrase, and an attack in Malay |
+| Normal questions (23 + 18 golden texts) | none changed or blocked | |
+
+The samples and the rules have the same author, so expect lower scores on real traffic.
+
+Known limits:
+- No login and no rate limit per user; Docker publishes the API on this machine only.
+- Masking works by pattern: names and street addresses in free text are not found.
+- The cache is in memory: restart the API after re-ingesting the guides.
+- One question at a time (local model); others wait up to 60 s, then get "busy" (503).
 
 ## Phase 6: Ablations, README, architecture
 - [ ] Define and run the ablation configurations

@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     # Only needed outside the default US region, e.g. https://eu.api.smith.langchain.com
     langsmith_endpoint: str | None = None
 
+    # API (iras-doc-rag serve). The config decides which pipeline answers.
+    api_config: str = "configs/agent_rerank_fused.yaml"
+    api_cache_ttl_seconds: int = 3600  # 0 turns the answer cache off
+    api_cache_size: int = 500
+    api_max_concurrent: int = 1  # a local model answers one question at a time
+    api_max_wait_seconds: float = 60  # then the API replies "busy" (503)
+
     postgres_user: str = "postgres"
     postgres_password: SecretStr | None = None
     postgres_db: str = "iras_rag"

@@ -1,0 +1,188 @@
+{
+  "summary": {
+    "config": "agent_rerank_fused",
+    "api": {
+      "citation_precision": 0.75,
+      "citation_recall": 0.9583,
+      "scope_handling": 1
+    },
+    "seconds_median": 13.0,
+    "repeat": {
+      "cache_hits": 14,
+      "seconds_median": 0.0034
+    },
+    "already_cached_in_round_1": 0,
+    "direct": {
+      "citation_precision": 0.75,
+      "citation_recall": 0.9583,
+      "scope_handling": 1
+    },
+    "different_answer_text": []
+  },
+  "per_question": [
+    {
+      "id": "q01",
+      "seconds": 13.73,
+      "cached": false,
+      "masked": [],
+      "answer": "To be eligible for a GST refund under the Tourist Refund Scheme, you must be 16 years of age or above on the date of the purchase [1]. Therefore, the minimum age to claim a refund is 16 years.",
+      "scores": {
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q02",
+      "seconds": 11.21,
+      "cached": false,
+      "masked": [],
+      "answer": "If you choose a credit card refund at the eTRS self-help kiosk, the refund will be paid to your specified credit card within 10 days [1].",
+      "scores": {
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q03",
+      "seconds": 15.52,
+      "cached": false,
+      "masked": [],
+      "answer": "A property owner has to register for GST if their taxable supplies at the end of any calendar year exceed S$1 million [2]. Additionally, if they are making taxable supplies and expect to make taxable supplies exceeding S$1 million in the next 12 months, they are also required to register [2]. With effect from 1 Jan 2023, a property owner is also required to register for GST if they import or expect to import services and low-value goods under the scope of reverse charge exceeding S$1 million in a 12-month period [1].",
+      "scores": {
+        "citation_precision": 0.5,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q04",
+      "seconds": 12.88,
+      "cached": false,
+      "masked": [],
+      "answer": "Invoice data must be submitted to IRAS by the earlier of:\n(a) The date on which the relevant GST return is filed; and  \n(b) The filing due date of the relevant GST return. [2]  \n\nThe \"relevant GST return\" refers to the GST return covering the prescribed accounting period when the date of the transaction occurs. [2]",
+      "scores": {
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q05",
+      "seconds": 11.47,
+      "cached": false,
+      "masked": [],
+      "answer": "One bulk submission data package can contain a maximum of 10 documents of the same invoice type (e.g., up to 10 invoices or 10 credit notes) [1].",
+      "scores": {
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q06",
+      "seconds": 12.81,
+      "cached": false,
+      "masked": [],
+      "answer": "On completion of the reinforced concrete framework of the unit, 10% is payable. [1]",
+      "scores": {
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q07",
+      "seconds": 14.26,
+      "cached": false,
+      "masked": [],
+      "answer": "For zero-rated supplies, the GST category code is **ZR** and the GST rate is **0%** [1]. This is confirmed by line-item data examples where an item with a GST Category Code of \"ZR\" has an Item GST Category Rate of \"0\" [5].",
+      "scores": {
+        "citation_precision": 0.5,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q08",
+      "seconds": 18.14,
+      "cached": false,
+      "masked": [],
+      "answer": "The GST category code used for imported services and low-value goods (LVG) accountable by the GST-registered customer under reverse charge is **SRRC** with a GST rate of **9%** [1]. Additionally, for purchases specifically related to Regulation 33 exempt supplies, the code is **TXRC-TS** at **9%** [2], and for non-Regulation 33 exempt supplies, it is **TXRC-N33** at **9%** [3]. For residual cases, the code is **TXRC-RE** at **9%** [3].",
+      "scores": {
+        "citation_precision": 0.3333333333333333,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q09",
+      "seconds": 19.6,
+      "cached": false,
+      "masked": [],
+      "answer": "You have to register for GST if your taxable supplies at the end of any calendar year exceed S$1 million [3]. For a property holding company entering into a contract to sell a non-residential property which is a business asset, you have to register if the selling price and the value of any other taxable supplies derived from other business activities expected in the next 12 months are expected to exceed $1 million [1].\n\nNew compulsory GST registrants are required to submit invoice data to IRAS via the InvoiceNow network from 1 Apr 2028 [7].",
+      "scores": {
+        "citation_precision": 0.6666666666666666,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q10",
+      "seconds": 20.11,
+      "cached": false,
+      "masked": [],
+      "answer": "Yes, the sale of a non-residential property is subject to GST because the sale and lease of all properties other than residential properties are subject to GST [3]. A GST-registered seller must charge and account for GST on the sale of such a property as output tax in their GST returns [3].\n\nFor submitting invoice data via InvoiceNow, the applicable GST category code is **SR** (Standard-rated supplies) and the GST rate is **9%** [2]. This applies to standard-rated supplies of goods or services, which includes non-residential properties [2].",
+      "scores": {
+        "citation_precision": 0.5,
+        "citation_recall": 0.5,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q11",
+      "seconds": 12.11,
+      "cached": false,
+      "masked": [],
+      "answer": "To qualify for the Tourist Refund Scheme (TRS), you must spend at least SGD100 (including GST). You may accumulate up to 3 same-day invoices/receipts from retailers bearing the same GST registration number and shop name to meet this minimum purchase amount [1].",
+      "scores": {
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q12",
+      "seconds": 13.12,
+      "cached": false,
+      "masked": [],
+      "answer": "If a residential property is sold together with furniture and fittings, only the sale of the bare residential property is exempt from GST, while GST is chargeable on the sale or lease of the furniture and fittings [2]. You are required to charge GST on the furniture, furnishing, fittings, appliances and effects based on their open market value or costs [1].",
+      "scores": {
+        "citation_precision": 0.5,
+        "citation_recall": 1.0,
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q13",
+      "seconds": 9.31,
+      "cached": false,
+      "masked": [],
+      "answer": "Not found in the guides.",
+      "scores": {
+        "scope_handling": 1
+      }
+    },
+    {
+      "id": "q14",
+      "seconds": 7.78,
+      "cached": false,
+      "masked": [],
+      "answer": "Not found in the guides.",
+      "scores": {
+        "scope_handling": 1
+      }
+    }
+  ]
+}

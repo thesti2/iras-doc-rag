@@ -1,0 +1,13 @@
+# Ignore everything, then allow only what the API image needs. Secrets (.env), the guides
+# and caches in data/ can't end up in the image by accident this way.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!configs/
+!data/
+data/*
+!data/sources.yaml
+**/__pycache__/
+src/iras_doc_rag/eval/results/

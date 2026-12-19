@@ -7,7 +7,7 @@ from typing import Annotated, Literal, TypedDict
 
 from pydantic import BaseModel, Field
 
-from iras_doc_rag.models import SearchHit
+from iras_doc_rag.models import SearchFilter, SearchHit
 
 Route = Literal["retrieve", "direct", "clarify"]
 
@@ -29,6 +29,7 @@ class AgentState(TypedDict, total=False):
     # Input
     question: str
     history: list[dict]  # earlier turns: {"role": "user" | "assistant", "content": ...}
+    filters: SearchFilter  # metadata filter for every search (e.g. latest editions only)
 
     # Planning
     route: Route

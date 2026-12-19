@@ -83,4 +83,11 @@ class Reranker(Protocol):
 class RAGPipeline(Protocol):
     """Answers a question from the indexed guides (BaselineRAG or the LangGraph agent)."""
 
-    def answer(self, question: str, history: list[dict] | None = None) -> Answer: ...
+    def answer(
+        self,
+        question: str,
+        history: list[dict] | None = None,
+        filters: SearchFilter | None = None,
+    ) -> Answer:
+        """`history`: earlier turns. `filters`: replaces the config's metadata filter."""
+        ...
