@@ -269,3 +269,9 @@ src/iras_doc_rag/
 
 `uv run pytest` and `uv run ruff check src tests scripts` run the tests and linter. `PLAN.md` has
 the history: what each phase built, its results and the known failures.
+
+## License
+
+The code is under the [MIT License](LICENSE). It does not cover the IRAS guides: text and tables
+quoted from them, such as in the golden set and the eval results, remain © Inland Revenue Authority
+of Singapore.
