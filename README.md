@@ -191,15 +191,67 @@ All metrics: [`ablation.md`](src/iras_doc_rag/eval/results/ablation.md), built b
 ## Limits
 
 - **No login or per-user rate limit.** The API is published on this machine only.
-- **The database (5432) and reranker (8080) are reachable from your network.** This is a deliberate
-  choice. Use a strong `POSTGRES_PASSWORD`; the reranker has no password, so run this on a network
-  you trust. `POSTGRES_PORT` and `RERANKER_PORT` change the ports.
 - **Masking works by pattern.** NRIC, phone, email, card and company numbers are found; names and
   street addresses in free text are not.
 - **The grounding check sees only the chunks that were found.** It can't tell that search missed a
   better one.
 - **One question at a time**, at about 14 seconds each. Others wait up to 60 seconds, then get
   "busy". Repeated questions come from an in-memory cache in milliseconds.
+
+## Towards production quality
+
+Today this is good enough for a demo or a supervised pilot, not for giving tax information to the
+public unsupervised. These are the suggested next steps, most important first. None of them has been
+tested here; run the evals before and after each one to see if it helps.
+
+### 1. More confidence in the scores
+
+- **Grow the golden set from 14 to 100-200 questions.** With 12 scored questions, a score of 0.90
+  is uncertain by about ±0.17. With 100 it is about ±0.06, with 200 about ±0.04. Until then, small
+  differences between setups can't be trusted.
+- **Use real user questions, checked by a tax specialist.** Add the kinds that are missing now:
+  exclusions ("who can *not* claim"), calculations, dates around a rule change, and more questions
+  across guides.
+- **Keep some questions aside.** Tune on one part, report scores on the part never looked at.
+- **Check the judge.** Use a stronger judge model and compare its scores with human ones on a
+  sample.
+- **Run the evals on every change**, and block a release when the scores drop.
+
+### 2. More accurate answers
+
+- **Use a frontier model.** It should help with reasoning errors, such as the answer that says both
+  "yes" and "no". It can't fix a search that missed the right page. To try it, set `provider` and
+  `model` in a config's `llm` block; this changes the model for every step. The question and the
+  guide excerpts then go to that provider, so check its data terms first.
+- **Improve search where it still fails.** Compare other embedding models and rerankers through the
+  configs, once the golden set is large enough to show a difference.
+- **Hand over to a person** when the grounding check fails or nothing is found, instead of only
+  replying "not found".
+
+### 3. Less time per question
+
+An answer takes about 14 seconds because the agent makes at least five LLM calls, one after the
+other. Writing the answer is a small part: 2.3 of 11.7 seconds in one logged request.
+
+- **Use a faster model for the small decisions** (route, rewrite, grade) and the strong model only
+  for the answer and the check. This needs a small code change: all steps share one model now.
+- **Skip steps for simple questions.** Without the agent an answer takes 3.9 seconds. Route and
+  rewrite could also be one call instead of two.
+- **Stream the answer**, so the user sees text sooner. The grounding check runs after the answer,
+  so the page must be able to show "still checking" or withdraw it.
+- **Serve more users at once** with a hosted model or a server built for parallel requests, such as
+  vLLM. The local setup answers one question at a time.
+
+### 4. Safe and reliable operation
+
+- **Add login and rate limits per user.**
+- **Find names and addresses** with a language model trained for it, such as Microsoft Presidio,
+  and add an injection classifier that handles paraphrases and other languages.
+- **Keep the guides current.** Check IRAS for new editions on a schedule, re-ingest them, rerun the
+  evals and clear the cache. An outdated tax rule is a wrong answer.
+- **Watch it in use.** Collect user feedback, set alerts on the `/metrics` numbers (errors, response
+  time, share of "not found"), and turn bad answers into new golden questions.
+- **Use a shared cache**, such as Redis, so it survives restarts and works with several API servers.
 
 ## Project layout
 
