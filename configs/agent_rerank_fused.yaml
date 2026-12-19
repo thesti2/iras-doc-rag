@@ -1,0 +1,7 @@
+# The agent with hybrid search + BGE reranker, both orders combined (RRF).
+# Compare with agent (reranker's order only) and agent_no_rerank (search order only).
+base: configs/agent.yaml
+name: agent_rerank_fused
+
+retriever:
+  fuse_reranker: true

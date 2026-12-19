@@ -6,6 +6,7 @@
       └─ hybrid  both (fetch_k each), merged with RRF                    ┘
                  -> `candidates` hits (30)
     reranker     reorders the candidates, keeps `top_k` (5)
+                 with fuse_reranker, its order is combined with the search order (RRF)
 
 Every search applies the same metadata filter (latest editions only, guides, tax types,
 dates), from the config's `retriever` block unless a caller passes its own.
@@ -30,6 +31,7 @@ class Retriever:
         top_k: int = 5,
         fetch_k: int = 50,
         rrf_k: int = 60,
+        fuse_reranker: bool = False,
         filters: SearchFilter | None = None,
     ):
         self.index_name = index_name
@@ -41,6 +43,7 @@ class Retriever:
         self.top_k = top_k
         self.fetch_k = fetch_k
         self.rrf_k = rrf_k
+        self.fuse_reranker = fuse_reranker
         self.filters = filters or SearchFilter()  # default: latest editions only
 
     @classmethod
@@ -56,6 +59,7 @@ class Retriever:
             top_k=r.top_k,
             fetch_k=r.fetch_k,
             rrf_k=r.rrf_k,
+            fuse_reranker=r.fuse_reranker,
             filters=r.filters(),
         )
 
@@ -64,7 +68,12 @@ class Retriever:
     ) -> list[SearchHit]:
         top_k = top_k or self.top_k
         candidates = self.search(query, max(self.candidates, top_k), filters)
-        return self.reranker.rerank(query, candidates, top_k)
+        if not self.fuse_reranker:
+            return self.reranker.rerank(query, candidates, top_k)
+        # When many candidates look alike, the reranker scores them all close to 1 and its
+        # order is nearly random. Counting the search order as a second vote evens that out.
+        reranked = self.reranker.rerank(query, candidates, len(candidates))
+        return reciprocal_rank_fusion([candidates, reranked], k=self.rrf_k, limit=top_k)
 
     def search(
         self, query: str, limit: int, filters: SearchFilter | None = None

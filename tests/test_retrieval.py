@@ -6,6 +6,7 @@ from iras_doc_rag.config import load_config
 from iras_doc_rag.models import SearchFilter, SearchHit, SourceDoc, chunk_for
 from iras_doc_rag.retrieval.fusion import reciprocal_rank_fusion
 from iras_doc_rag.retrieval.rerankers import TEIReranker
+from iras_doc_rag.retrieval.retriever import Retriever
 from iras_doc_rag.retrieval.stores.paradedb import filter_clause
 
 SOURCE = SourceDoc("guide", "A guide", "https://example.com/a.pdf", None, "2026-01-01", "gst", True)
@@ -72,3 +73,35 @@ def test_tei_reranker_reorders_and_keeps_top_k():
     hits = [hit("first"), hit("second"), hit("third")]
     ranked = reranker.rerank("what rate?", hits, top_k=2)
     assert [(h.chunk.text, h.score) for h in ranked] == [("third", 0.9), ("first", 0.4)]
+
+
+class _Store:
+    def bm25_search(self, index_name, query, limit, filters):
+        return [hit(str(n)) for n in range(1, 11)]  # search order: 1, 2, ... 10
+
+
+class _Reranker:
+    """Agrees with the search, except that its second-best chunk lands just outside the top 5."""
+
+    def rerank(self, query, hits, top_k):
+        order = [hits[0], *hits[2:6], hits[1], *hits[6:]]  # 1, 3, 4, 5, 6, 2, 7, ...
+        return order[:top_k]
+
+
+def _top(fuse_reranker: bool) -> list[str]:
+    retriever = Retriever(
+        "i", _Store(), None, _Reranker(), mode="bm25", top_k=5, fuse_reranker=fuse_reranker
+    )
+    return [h.chunk.text for h in retriever.retrieve("q")]
+
+
+def test_fused_reranking_keeps_a_chunk_the_reranker_alone_would_drop():
+    assert _top(fuse_reranker=False) == ["1", "3", "4", "5", "6"]
+    assert _top(fuse_reranker=True) == ["1", "3", "4", "2", "5"]
+
+
+def test_fused_reranking_is_off_unless_a_config_turns_it_on():
+    assert load_config("configs/agent.yaml").retriever.fuse_reranker is False
+    fused = load_config("configs/agent_rerank_fused.yaml")
+    assert fused.retriever.fuse_reranker is True
+    assert (fused.retriever.mode, fused.reranker.name) == ("hybrid", "bge")

@@ -34,7 +34,10 @@ class RetrieverConfig(BaseModel):
     candidates: int = 30  # hits passed to the reranker
     top_k: int = 5  # hits kept after reranking (what the answer model sees)
     fetch_k: int = 50  # hybrid only: hits taken from each search before fusing
-    rrf_k: int = 60  # hybrid only: RRF damping constant (see retrieval/fusion.py)
+    rrf_k: int = 60  # RRF damping constant (see retrieval/fusion.py)
+    # False: the reranker's order replaces the search order. True: both orders are combined
+    # with RRF, so one bad reranker score can't drop a chunk the search ranked high.
+    fuse_reranker: bool = False
     # Metadata filter, applied to dense and BM25 search alike (unset = no filter).
     latest_only: bool = True
     source_ids: list[str] = []

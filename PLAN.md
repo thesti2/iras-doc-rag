@@ -216,6 +216,34 @@ Notes:
   grading only orders chunks, lead-in chunks, rule-first answers, and a checker that answers
   the question itself before judging. The golden set has no exclusion question like this one.
 
+### Follow-up: combine the reranker's order with the search order
+- [x] `retriever.fuse_reranker` (off by default): RRF of both orders instead of the reranker's
+      order replacing the search order; configs `hybrid_rerank_fused`, `agent_rerank_fused`
+- [x] Retrieval eval (`hybrid_rerank_fused`) and answer eval (`agent_rerank_fused-273ebef9`)
+
+Why the reranker alone did worse: mostly q04. 26 of its 30 candidates scored above 0.9, so the
+reranker's order was close to arbitrary and the right chunk fell from 2nd to 14th. Elsewhere it
+helps (q03, q07, q10) as often as it hurts.
+
+Retrieval, strict (recall@5 / MRR / nDCG@5):
+
+| hybrid                | hybrid_rerank         | hybrid_rerank_fused   |
+|-----------------------|-----------------------|-----------------------|
+| 0.875 / 0.694 / 0.736 | 0.833 / 0.722 / 0.735 | 0.917 / 0.704 / 0.744 |
+
+Answers:
+
+| config             | faithful. | ans. rel. | ctx prec. | ctx recall | cite P | cite R | source recall | scope | s/question |
+|--------------------|-----------|-----------|-----------|------------|--------|--------|---------------|-------|------------|
+| agent              | 0.96      | 0.77      | 0.70      | 0.92       | 0.69   | 0.88   | 0.875         | 1.00  | 15.4       |
+| agent_no_rerank    | 0.99      | 0.79      | 0.76      | 0.97       | 0.74   | 0.88   | 0.875         | 1.00  | 14.3       |
+| agent_rerank_fused | 0.95      | 0.79      | 0.72      | 1.00       | 0.75   | 0.96   | 0.958         | 1.00  | 13.7       |
+
+- Fused finds and cites the most labelled sources: q04 is right again, and the reranker's gains
+  on q09 and q10 are kept. Only one label is still missed (q10, property guide p11).
+- The idea came from looking at these same 12 questions and the lead is one question, so it is
+  promising, not proven.
+
 ## Phase 5: FastAPI, security, tracing
 - [ ] FastAPI app (`/ask`, `/health`, `/metrics`), with optional metadata filters on `/ask`
 - [ ] Input sanitizer, PII masking, response cache

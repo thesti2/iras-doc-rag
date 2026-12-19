@@ -1,0 +1,7 @@
+# Hybrid search + BGE reranker, with both orders combined (RRF) instead of the reranker's
+# order replacing the search order. Compare with hybrid_rerank and hybrid.
+base: configs/hybrid_rerank.yaml
+name: hybrid_rerank_fused
+
+retriever:
+  fuse_reranker: true
