@@ -1,9 +1,16 @@
 {
   "config": "docling",
+  "index": "docling",
+  "retrieval": {
+    "mode": "dense",
+    "reranker": "none",
+    "latest_only": true
+  },
   "k": 5,
-  "run_at": "2026-12-18T17:15:58+00:00",
+  "run_at": "2026-12-19T01:07:10+00:00",
   "questions": 12,
-  "chunks_in_index": 233,
+  "chunks_in_index": 358,
+  "outdated_share_in_top_k": 0,
   "overall": {
     "strict": {
       "recall@5": 0.7917,

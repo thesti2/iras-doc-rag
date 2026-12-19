@@ -45,7 +45,7 @@ def build_chunks(cfg: PipelineConfig) -> list[Chunk]:
         doc = parser.parse(source, pdf)
         _save_parsed(doc)
         chunks = contextualizer.contextualize(doc, chunker.chunk(doc))
-        _save_chunks(cfg.name, source.id, chunks)
+        _save_chunks(cfg.index, source.id, chunks)
         print(f"{source.id}: {len(doc.pages)} pages -> {len(chunks)} chunks")
         all_chunks.extend(chunks)
     return all_chunks
@@ -58,6 +58,6 @@ def ingest(cfg: PipelineConfig) -> int:
     store = build("store", cfg.store, dimensions=embedder.dimensions)
     store.setup()
     vectors = embedder.embed_documents([c.embed_text for c in chunks])
-    store.replace_index(cfg.name, chunks, vectors)
-    print(f"Indexed {len(chunks)} chunks into index '{cfg.name}'.")
+    store.replace_index(cfg.index, chunks, vectors)
+    print(f"Indexed {len(chunks)} chunks into index '{cfg.index}'.")
     return len(chunks)

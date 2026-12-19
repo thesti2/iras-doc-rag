@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     # Ollama's OpenAI-compatible endpoint (no key needed).
     ollama_base_url: str = "http://localhost:11434/v1"
+    reranker_url: str = "http://localhost:8080"  # BGE reranker container (docker-compose)
     cohere_api_key: SecretStr | None = None
 
     langsmith_api_key: SecretStr | None = None

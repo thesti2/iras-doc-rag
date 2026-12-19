@@ -32,3 +32,13 @@ def test_only_an_answer_starting_with_not_found_is_a_refusal():
     assert not is_not_found(
         "The threshold is not found in the guides, but the date is 1 Apr 2028 [2]."
     )
+
+
+def test_citation_label_names_the_edition_and_flags_superseded_ones():
+    from iras_doc_rag.models import Citation
+
+    old = Citation("g_v1", "InvoiceNow guide", 12, 12, "5 Requirement", 1, "First Edition", False)
+    new = Citation("g", "InvoiceNow guide", 12, 12, "5 Requirement", 2, "Second Edition", True)
+    assert old.label() == "InvoiceNow guide (First Edition, superseded), 5 Requirement, p. 12"
+    assert new.label() == "InvoiceNow guide (Second Edition), 5 Requirement, p. 12"
+    assert Citation("t", "Tourist guide", 7, 7).label() == "Tourist guide, p. 7"

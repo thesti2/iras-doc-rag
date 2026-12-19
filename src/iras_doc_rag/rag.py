@@ -54,6 +54,8 @@ def citations_from_markers(text: str, hits: list[SearchHit]) -> list[Citation]:
             page_end=hits[i].chunk.page_end,
             section=" > ".join(hits[i].chunk.section_path),
             marker=i + 1,
+            edition=hits[i].chunk.edition,
+            is_latest=hits[i].chunk.is_latest,
         )
         for i in used
     ]

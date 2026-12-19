@@ -117,6 +117,20 @@ def chunk_for(
     )
 
 
+@dataclass(frozen=True)
+class SearchFilter:
+    """Metadata filter applied to every search (dense and BM25 alike).
+
+    Unset fields don't filter. Dates are ISO strings ("2026-01-01"), inclusive.
+    """
+
+    latest_only: bool = True  # only chunks from guides marked is_latest
+    source_ids: tuple[str, ...] = ()  # only these guides
+    tax_types: tuple[str, ...] = ()  # e.g. ("gst",)
+    published_from: str | None = None
+    published_to: str | None = None
+
+
 @dataclass
 class SearchHit:
     chunk: Chunk
@@ -131,6 +145,9 @@ class Citation:
     page_end: int
     section: str = ""
     marker: int = 0  # the [n] used for this source in the answer text
+    # Editions of one guide share a title, so the edition tells them apart in citations.
+    edition: str | None = None
+    is_latest: bool = True
 
     def label(self) -> str:
         pages = (
@@ -139,7 +156,10 @@ class Citation:
             else f"pp. {self.page_start}-{self.page_end}"
         )
         section = f", {self.section}" if self.section else ""
-        return f"{self.title}{section}, {pages}"
+        edition = (
+            f" ({self.edition}{'' if self.is_latest else ', superseded'})" if self.edition else ""
+        )
+        return f"{self.title}{edition}{section}, {pages}"
 
 
 @dataclass

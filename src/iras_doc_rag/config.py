@@ -2,6 +2,9 @@
 
 Each component block has a `name` (which implementation to use, see `registry.py`)
 plus any extra keys, which are passed straight to that implementation's constructor.
+
+A config can start from another with `base: configs/other.yaml` and list only what
+differs; blocks are merged key by key (the child's values win).
 """
 
 from pathlib import Path
@@ -10,6 +13,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from iras_doc_rag.models import SearchFilter
 from iras_doc_rag.settings import ROOT_DIR
 
 
@@ -25,10 +29,27 @@ class ComponentConfig(BaseModel):
 
 
 class RetrieverConfig(BaseModel):
-    mode: Literal["dense"] = "dense"
-    candidates: int = 30
-    top_k: int = 5
+    # dense: embeddings only; bm25: keywords only; hybrid: both, fused with RRF
+    mode: Literal["dense", "bm25", "hybrid"] = "dense"
+    candidates: int = 30  # hits passed to the reranker
+    top_k: int = 5  # hits kept after reranking (what the answer model sees)
+    fetch_k: int = 50  # hybrid only: hits taken from each search before fusing
+    rrf_k: int = 60  # hybrid only: RRF damping constant (see retrieval/fusion.py)
+    # Metadata filter, applied to dense and BM25 search alike (unset = no filter).
     latest_only: bool = True
+    source_ids: list[str] = []
+    tax_types: list[str] = []
+    published_from: str | None = None  # "YYYY-MM-DD", inclusive
+    published_to: str | None = None
+
+    def filters(self) -> SearchFilter:
+        return SearchFilter(
+            latest_only=self.latest_only,
+            source_ids=tuple(self.source_ids),
+            tax_types=tuple(self.tax_types),
+            published_from=self.published_from,
+            published_to=self.published_to,
+        )
 
 
 class LLMConfig(BaseModel):
@@ -59,7 +80,10 @@ class EvalConfig(BaseModel):
 
 
 class PipelineConfig(BaseModel):
-    name: str
+    name: str  # names the eval results folder and LangSmith experiments
+    # Stored chunks to use. Defaults to `name`; set it to reuse another config's index
+    # when only retrieval settings differ (same parser, chunker and contextualizer).
+    index_name: str | None = None
     sources: str = "data/sources.yaml"
     parser: ComponentConfig
     chunker: ComponentConfig
@@ -71,14 +95,35 @@ class PipelineConfig(BaseModel):
     llm: LLMConfig
     eval: EvalConfig
 
+    @property
+    def index(self) -> str:
+        return self.index_name or self.name
+
     def path(self, relative: str) -> Path:
         """Resolve a path from the config relative to the repository root."""
         return ROOT_DIR / relative
 
 
 def load_config(path: str | Path) -> PipelineConfig:
+    return PipelineConfig.model_validate(_read_yaml(path))
+
+
+def _read_yaml(path: str | Path) -> dict:
+    """Read a config file, merged over its `base:` config (if any)."""
     path = Path(path)
     if not path.is_absolute() and not path.exists():
         path = ROOT_DIR / path
     with path.open(encoding="utf-8") as f:
-        return PipelineConfig.model_validate(yaml.safe_load(f))
+        data = yaml.safe_load(f) or {}
+    base = data.pop("base", None)
+    return _merge(_read_yaml(base), data) if base else data
+
+
+def _merge(base: dict, override: dict) -> dict:
+    merged = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = _merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged

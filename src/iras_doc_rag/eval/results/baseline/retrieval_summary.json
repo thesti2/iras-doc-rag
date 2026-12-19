@@ -1,9 +1,16 @@
 {
   "config": "baseline",
+  "index": "baseline",
+  "retrieval": {
+    "mode": "dense",
+    "reranker": "none",
+    "latest_only": true
+  },
   "k": 5,
-  "run_at": "2026-12-17T23:58:27+00:00",
+  "run_at": "2026-12-19T01:07:06+00:00",
   "questions": 12,
-  "chunks_in_index": 296,
+  "chunks_in_index": 458,
+  "outdated_share_in_top_k": 0,
   "overall": {
     "strict": {
       "recall@5": 0.75,

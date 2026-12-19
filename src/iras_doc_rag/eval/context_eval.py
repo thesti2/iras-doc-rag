@@ -29,9 +29,9 @@ def recall_curve(cfg: PipelineConfig) -> dict:
     known = {s.id for s in load_sources(cfg.path(cfg.sources))}
     items = [i for i in load_golden_set(cfg.path(cfg.eval.golden_set), known) if i.in_scope]
     retriever = Retriever.from_config(cfg)
-    chunks = retriever.store.all_chunks(cfg.name)
+    chunks = retriever.store.all_chunks(cfg.index)
     if not chunks:
-        raise RuntimeError(f"No chunks stored for index '{cfg.name}'. Run ingest first.")
+        raise RuntimeError(f"No chunks stored for index '{cfg.index}'. Run ingest first.")
     mapping = map_labels(items, chunks)
 
     rows = []

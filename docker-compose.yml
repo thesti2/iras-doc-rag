@@ -1,8 +1,9 @@
 # Services for the RAG pipeline. Start with:  docker compose up -d
 # Credentials come from .env (see .env.example); nothing secret lives in this file.
 #
-# Phase 1: ParadeDB only (Postgres + pgvector + pg_search).
-# Later phases add the BGE reranker and the FastAPI app.
+#   paradedb   Postgres + pgvector (dense search) + pg_search (BM25)
+#   reranker   BAAI/bge-reranker-v2-m3 served by Hugging Face Text Embeddings Inference
+# Phase 5 adds the FastAPI app.
 
 services:
   paradedb:
@@ -27,5 +28,22 @@ services:
       retries: 20
     restart: unless-stopped
 
+  reranker:
+    # Cross-encoder reranker: scores each (question, chunk) pair; used to cut the top 30
+    # hybrid-search hits down to 5. CPU image here so it runs anywhere, but on a CPU it
+    # takes over a minute per question. With an NVIDIA GPU, start it with the GPU
+    # override instead (about a second per question):
+    #   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+    image: ${RERANKER_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.10}
+    container_name: iras-reranker
+    command: ["--model-id", "BAAI/bge-reranker-v2-m3", "--max-client-batch-size", "64"]
+    ports:
+      - "${RERANKER_PORT:-8080}:80"
+    volumes:
+      # The model (~2 GB) is downloaded from Hugging Face on first start and kept here.
+      - reranker_models:/data
+    restart: unless-stopped
+
 volumes:
   paradedb_data:
+  reranker_models:

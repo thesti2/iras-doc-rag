@@ -32,6 +32,7 @@ COMPONENTS: dict[str, dict[str, str]] = {
     },
     "reranker": {
         "none": "iras_doc_rag.retrieval.rerankers:NoReranker",
+        "bge": "iras_doc_rag.retrieval.rerankers:TEIReranker",  # bge-reranker-v2-m3 container
     },
 }
 

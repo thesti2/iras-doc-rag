@@ -46,9 +46,9 @@ def run_retrieval_eval(cfg: PipelineConfig) -> dict:
     items = load_golden_set(cfg.path(cfg.eval.golden_set), known)
     retriever = Retriever.from_config(cfg)
 
-    chunks = retriever.store.all_chunks(cfg.name)
+    chunks = retriever.store.all_chunks(cfg.index)
     if not chunks:
-        raise RuntimeError(f"No chunks stored for index '{cfg.name}'. Run ingest first.")
+        raise RuntimeError(f"No chunks stored for index '{cfg.index}'. Run ingest first.")
     mapping = map_labels(items, chunks)
 
     per_question = []
@@ -64,6 +64,7 @@ def run_retrieval_eval(cfg: PipelineConfig) -> dict:
                     "chunk_id": h.chunk.chunk_id,
                     "guide": h.chunk.source_id,
                     "page": h.chunk.page_start,
+                    "is_latest": h.chunk.is_latest,
                     "score": round(h.score, 4),
                 }
                 for h in hits
@@ -80,10 +81,21 @@ def run_retrieval_eval(cfg: PipelineConfig) -> dict:
 
     summary = {
         "config": cfg.name,
+        "index": cfg.index,
+        "retrieval": {
+            "mode": cfg.retriever.mode,
+            "reranker": cfg.reranker.name,
+            "latest_only": cfg.retriever.latest_only,
+        },
         "k": k,
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "questions": len(per_question),
         "chunks_in_index": len(chunks),
+        # Share of the top-k hits that come from an outdated edition (is_latest = false).
+        # 0 whenever the latest-only filter is on.
+        "outdated_share_in_top_k": round(
+            mean(not h["is_latest"] for r in per_question for h in r["retrieved"]), 4
+        ),
         "overall": _averages(per_question),
         "by_type": {
             t: _averages([r for r in per_question if r["type"] == t])

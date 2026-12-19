@@ -46,3 +46,16 @@ documents:
     tax_type: gst
     is_latest: true
     notes: "Residential vs non-residential property, mixed-use, appendices with definitions and payment schedules."
+
+  # Outdated edition, kept to test the "latest version only" filter. IRAS replaced it at
+  # the same URL, so it is downloaded from the Internet Archive's copy of the official
+  # IRAS PDF (captured 2025-03-14, a week after publication). Differences that matter:
+  # it gives no date for new compulsory GST registrants (the 2nd edition says 1 Apr 2028).
+  - id: gst_invoicenow_requirement_first_edition
+    title: "Adopting GST InvoiceNow Requirement for GST-registered Businesses"
+    url: "https://web.archive.org/web/20250314134112id_/https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/gst/etaxguide_gst_invoicenow_requirement.pdf"
+    edition: "First Edition"       # confirmed on the cover (downloaded 2026-12-19)
+    published_date: "2025-03-07"
+    tax_type: gst
+    is_latest: false
+    notes: "Superseded by the Second Edition (9 Mar 2026). 78 pages."

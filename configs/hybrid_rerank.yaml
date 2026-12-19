@@ -1,0 +1,7 @@
+# Phase 3: hybrid search (dense + BM25, RRF) -> top 30 -> BGE-reranker-v2-m3 -> top 5.
+# The reranker runs in the `reranker` container: docker compose up -d reranker
+base: configs/hybrid.yaml
+name: hybrid_rerank
+
+reranker:
+  name: bge            # TEIReranker -> http://localhost:8080 (RERANKER_URL)

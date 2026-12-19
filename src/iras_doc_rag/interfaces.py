@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
-from iras_doc_rag.models import Chunk, ParsedDocument, SearchHit, SourceDoc
+from iras_doc_rag.models import Chunk, ParsedDocument, SearchFilter, SearchHit, SourceDoc
 
 
 class Parser(Protocol):
@@ -49,13 +49,16 @@ class VectorStore(Protocol):
     ) -> None: ...
 
     def dense_search(
-        self,
-        index_name: str,
-        query_vector: Sequence[float],
-        limit: int,
-        latest_only: bool = True,
-        source_ids: list[str] | None = None,
-    ) -> list[SearchHit]: ...
+        self, index_name: str, query_vector: Sequence[float], limit: int, filters: SearchFilter
+    ) -> list[SearchHit]:
+        """Nearest chunks to the query vector (semantic search)."""
+        ...
+
+    def bm25_search(
+        self, index_name: str, query: str, limit: int, filters: SearchFilter
+    ) -> list[SearchHit]:
+        """Best keyword matches for the query text (BM25)."""
+        ...
 
     def all_chunks(self, index_name: str) -> list[Chunk]: ...
 

@@ -1,0 +1,8 @@
+# Phase 3: keyword search only (BM25 via ParadeDB pg_search), on the docling_context chunks.
+# Shows what keyword matching finds on its own, next to dense (docling_context) and hybrid.
+base: configs/docling_context.yaml
+name: bm25
+index_name: docling_context   # reuse those chunks: ingestion is identical
+
+retriever:
+  mode: bm25

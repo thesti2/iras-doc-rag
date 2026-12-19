@@ -1,0 +1,11 @@
+# GPU override for the BGE reranker (NVIDIA GPU + Docker GPU support required).
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# The image must match your GPU generation (see the Text Embeddings Inference docs):
+#   86-1.10  RTX 30xx / A10 (Ampere 8.6)      89-1.10  RTX 40xx (Ada)
+#   1.10     A100 / A30 (Ampere 8.0)          turing-1.10  RTX 20xx / T4 (experimental)
+# The model runs in float16 on the GPU (~1.5 GB of GPU memory), shared with Ollama.
+services:
+  reranker:
+    image: ${RERANKER_GPU_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:86-1.10}
+    gpus: all

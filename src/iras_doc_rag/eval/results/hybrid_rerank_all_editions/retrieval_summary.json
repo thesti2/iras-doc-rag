@@ -1,0 +1,76 @@
+{
+  "config": "hybrid_rerank_all_editions",
+  "index": "docling_context",
+  "retrieval": {
+    "mode": "hybrid",
+    "reranker": "bge",
+    "latest_only": false
+  },
+  "k": 5,
+  "run_at": "2026-12-19T01:30:09+00:00",
+  "questions": 12,
+  "chunks_in_index": 358,
+  "outdated_share_in_top_k": 0.2,
+  "overall": {
+    "strict": {
+      "recall@5": 0.8333,
+      "mrr": 0.6556,
+      "ndcg@5": 0.6885
+    },
+    "lenient": {
+      "recall@5": 0.8333,
+      "mrr": 0.6556,
+      "ndcg@5": 0.6885
+    }
+  },
+  "by_type": {
+    "multi_hop": {
+      "strict": {
+        "recall@5": 0.5,
+        "mrr": 0.3333,
+        "ndcg@5": 0.3066
+      },
+      "lenient": {
+        "recall@5": 0.5,
+        "mrr": 0.3333,
+        "ndcg@5": 0.3066
+      }
+    },
+    "pronoun": {
+      "strict": {
+        "recall@5": 1.0,
+        "mrr": 0.75,
+        "ndcg@5": 0.8155
+      },
+      "lenient": {
+        "recall@5": 1.0,
+        "mrr": 0.75,
+        "ndcg@5": 0.8155
+      }
+    },
+    "simple": {
+      "strict": {
+        "recall@5": 0.8,
+        "mrr": 0.8,
+        "ndcg@5": 0.8
+      },
+      "lenient": {
+        "recall@5": 0.8,
+        "mrr": 0.8,
+        "ndcg@5": 0.8
+      }
+    },
+    "table": {
+      "strict": {
+        "recall@5": 1.0,
+        "mrr": 0.5667,
+        "ndcg@5": 0.6726
+      },
+      "lenient": {
+        "recall@5": 1.0,
+        "mrr": 0.5667,
+        "ndcg@5": 0.6726
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Phase 3 filter demo: hybrid_rerank with the latest-edition filter turned OFF, so the
+# outdated First Edition of the InvoiceNow guide can be retrieved. Compare with
+# hybrid_rerank (filter on) to see what the filter prevents.
+base: configs/hybrid_rerank.yaml
+name: hybrid_rerank_all_editions
+
+retriever:
+  latest_only: false

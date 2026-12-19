@@ -1,0 +1,76 @@
+{
+  "config": "bm25",
+  "index": "docling_context",
+  "retrieval": {
+    "mode": "bm25",
+    "reranker": "none",
+    "latest_only": true
+  },
+  "k": 5,
+  "run_at": "2026-12-19T01:07:18+00:00",
+  "questions": 12,
+  "chunks_in_index": 358,
+  "outdated_share_in_top_k": 0,
+  "overall": {
+    "strict": {
+      "recall@5": 0.8333,
+      "mrr": 0.6667,
+      "ndcg@5": 0.7155
+    },
+    "lenient": {
+      "recall@5": 0.8333,
+      "mrr": 0.6667,
+      "ndcg@5": 0.7155
+    }
+  },
+  "by_type": {
+    "multi_hop": {
+      "strict": {
+        "recall@5": 0.5,
+        "mrr": 0.25,
+        "ndcg@5": 0.3467
+      },
+      "lenient": {
+        "recall@5": 0.5,
+        "mrr": 0.25,
+        "ndcg@5": 0.3467
+      }
+    },
+    "pronoun": {
+      "strict": {
+        "recall@5": 1.0,
+        "mrr": 0.75,
+        "ndcg@5": 0.8155
+      },
+      "lenient": {
+        "recall@5": 1.0,
+        "mrr": 0.75,
+        "ndcg@5": 0.8155
+      }
+    },
+    "simple": {
+      "strict": {
+        "recall@5": 0.8,
+        "mrr": 0.6,
+        "ndcg@5": 0.6524
+      },
+      "lenient": {
+        "recall@5": 0.8,
+        "mrr": 0.6,
+        "ndcg@5": 0.6524
+      }
+    },
+    "table": {
+      "strict": {
+        "recall@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0
+      },
+      "lenient": {
+        "recall@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0
+      }
+    }
+  }
+}

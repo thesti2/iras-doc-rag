@@ -1,0 +1,626 @@
+[
+  {
+    "id": "q01",
+    "type": "simple",
+    "query": "What is the minimum age to claim a GST refund under the Tourist Refund Scheme?",
+    "retrieved": [
+      {
+        "chunk_id": "858ee16c98345b74",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 6,
+        "is_latest": true,
+        "score": 0.9879
+      },
+      {
+        "chunk_id": "11d80e9fa3ca9c7b",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 7,
+        "is_latest": true,
+        "score": 0.7807
+      },
+      {
+        "chunk_id": "f4b1b96cdd2ff083",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 4,
+        "is_latest": true,
+        "score": 0.2445
+      },
+      {
+        "chunk_id": "7a2f286fda5b890e",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 9,
+        "is_latest": true,
+        "score": 0.1434
+      },
+      {
+        "chunk_id": "b6814555ad33214e",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 6,
+        "is_latest": true,
+        "score": 0.1099
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q02",
+    "type": "simple",
+    "query": "If I choose a credit card refund at the eTRS kiosk, how long does it take to receive the GST refund?",
+    "retrieved": [
+      {
+        "chunk_id": "7a2f286fda5b890e",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 9,
+        "is_latest": true,
+        "score": 0.985
+      },
+      {
+        "chunk_id": "11d80e9fa3ca9c7b",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 7,
+        "is_latest": true,
+        "score": 0.7252
+      },
+      {
+        "chunk_id": "21512cb88e76901d",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 7,
+        "is_latest": true,
+        "score": 0.0804
+      },
+      {
+        "chunk_id": "858ee16c98345b74",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 6,
+        "is_latest": true,
+        "score": 0.0419
+      },
+      {
+        "chunk_id": "a2c41c14a36b4bae",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 3,
+        "is_latest": true,
+        "score": 0.0227
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q03",
+    "type": "simple",
+    "query": "At what level of taxable supplies does a property owner have to register for GST?",
+    "retrieved": [
+      {
+        "chunk_id": "4989a6fb8563320b",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 11,
+        "is_latest": true,
+        "score": 0.9957
+      },
+      {
+        "chunk_id": "36ef031c4ec11afa",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 12,
+        "is_latest": true,
+        "score": 0.9908
+      },
+      {
+        "chunk_id": "f9d97f3777f2fd2e",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 9,
+        "is_latest": true,
+        "score": 0.8007
+      },
+      {
+        "chunk_id": "f00de93a06a23d3b",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 30,
+        "is_latest": true,
+        "score": 0.7381
+      },
+      {
+        "chunk_id": "9526f6e965acaea7",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 24,
+        "is_latest": true,
+        "score": 0.6259
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q04",
+    "type": "simple",
+    "query": "By when must invoice data be submitted to IRAS under the GST InvoiceNow Requirement?",
+    "retrieved": [
+      {
+        "chunk_id": "9366ba5b5708ca04",
+        "guide": "gst_invoicenow_requirement",
+        "page": 4,
+        "is_latest": true,
+        "score": 0.999
+      },
+      {
+        "chunk_id": "59da778df99ed013",
+        "guide": "gst_invoicenow_requirement",
+        "page": 14,
+        "is_latest": true,
+        "score": 0.9988
+      },
+      {
+        "chunk_id": "340ef7a7126becf7",
+        "guide": "gst_invoicenow_requirement",
+        "page": 14,
+        "is_latest": true,
+        "score": 0.9986
+      },
+      {
+        "chunk_id": "cd31b97d94bfb4e5",
+        "guide": "gst_invoicenow_requirement",
+        "page": 13,
+        "is_latest": true,
+        "score": 0.9986
+      },
+      {
+        "chunk_id": "52f869a9932a7d3f",
+        "guide": "gst_invoicenow_requirement",
+        "page": 12,
+        "is_latest": true,
+        "score": 0.9984
+      }
+    ],
+    "strict": {
+      "recall@5": 0.0,
+      "mrr": 0.0,
+      "ndcg@5": 0.0
+    },
+    "lenient": {
+      "recall@5": 0.0,
+      "mrr": 0.0,
+      "ndcg@5": 0.0
+    }
+  },
+  {
+    "id": "q05",
+    "type": "simple",
+    "query": "How many documents can one bulk submission data package contain under InvoiceNow?",
+    "retrieved": [
+      {
+        "chunk_id": "b625980c9c4d5e8f",
+        "guide": "gst_invoicenow_requirement",
+        "page": 27,
+        "is_latest": true,
+        "score": 0.9964
+      },
+      {
+        "chunk_id": "5b5fc5ce6ac3b1a7",
+        "guide": "gst_invoicenow_requirement",
+        "page": 27,
+        "is_latest": true,
+        "score": 0.1052
+      },
+      {
+        "chunk_id": "cd31c9fdf5e72812",
+        "guide": "gst_invoicenow_requirement",
+        "page": 17,
+        "is_latest": true,
+        "score": 0.0784
+      },
+      {
+        "chunk_id": "f00b8bdc43e20013",
+        "guide": "gst_invoicenow_requirement",
+        "page": 38,
+        "is_latest": true,
+        "score": 0.0593
+      },
+      {
+        "chunk_id": "1d71ddeede9ab46e",
+        "guide": "gst_invoicenow_requirement",
+        "page": 66,
+        "is_latest": true,
+        "score": 0.0513
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q06",
+    "type": "table",
+    "query": "In the payment schedule for commercial property under development, what percentage is payable on completion of the reinforced concrete framework of the unit?",
+    "retrieved": [
+      {
+        "chunk_id": "3bcfca6afcf9a283",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 38,
+        "is_latest": true,
+        "score": 0.9971
+      },
+      {
+        "chunk_id": "52a525903292843d",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 16,
+        "is_latest": true,
+        "score": 0.0846
+      },
+      {
+        "chunk_id": "d1ee0edb8a5a0c82",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 4,
+        "is_latest": true,
+        "score": 0.0618
+      },
+      {
+        "chunk_id": "16c72d3fb8faa9b5",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 14,
+        "is_latest": true,
+        "score": 0.054
+      },
+      {
+        "chunk_id": "c29804358d546e2a",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 18,
+        "is_latest": true,
+        "score": 0.0069
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q07",
+    "type": "table",
+    "query": "Which GST category code and GST rate are used for zero-rated supplies in InvoiceNow?",
+    "retrieved": [
+      {
+        "chunk_id": "e5f09ec4e72e4b66",
+        "guide": "gst_invoicenow_requirement",
+        "page": 82,
+        "is_latest": true,
+        "score": 0.9954
+      },
+      {
+        "chunk_id": "9e06b459fb5b3ab5",
+        "guide": "gst_invoicenow_requirement",
+        "page": 81,
+        "is_latest": true,
+        "score": 0.9902
+      },
+      {
+        "chunk_id": "fa2dca04776fd585",
+        "guide": "gst_invoicenow_requirement",
+        "page": 43,
+        "is_latest": true,
+        "score": 0.9754
+      },
+      {
+        "chunk_id": "0a76278f9a628d7a",
+        "guide": "gst_invoicenow_requirement",
+        "page": 22,
+        "is_latest": true,
+        "score": 0.9435
+      },
+      {
+        "chunk_id": "cea942977bc4bbb1",
+        "guide": "gst_invoicenow_requirement",
+        "page": 43,
+        "is_latest": true,
+        "score": 0.9371
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q08",
+    "type": "table",
+    "query": "Which GST category code is used for imported services and low-value goods accounted for by the GST-registered customer under reverse charge, and at what rate?",
+    "retrieved": [
+      {
+        "chunk_id": "9546137724ebfce1",
+        "guide": "gst_invoicenow_requirement",
+        "page": 84,
+        "is_latest": true,
+        "score": 0.9933
+      },
+      {
+        "chunk_id": "80831d976556e576",
+        "guide": "gst_invoicenow_requirement",
+        "page": 82,
+        "is_latest": true,
+        "score": 0.99
+      },
+      {
+        "chunk_id": "9e06b459fb5b3ab5",
+        "guide": "gst_invoicenow_requirement",
+        "page": 81,
+        "is_latest": true,
+        "score": 0.9865
+      },
+      {
+        "chunk_id": "88e6f2df537ef85c",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 5,
+        "is_latest": true,
+        "score": 0.9141
+      },
+      {
+        "chunk_id": "f9d97f3777f2fd2e",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 9,
+        "is_latest": true,
+        "score": 0.8989
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg@5": 0.5
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg@5": 0.5
+    }
+  },
+  {
+    "id": "q09",
+    "type": "multi_hop",
+    "query": "A property holding company's taxable supplies will exceed the GST registration threshold, so it must register for GST compulsorily. What is the threshold, and from when do new compulsory GST registrants have to submit invoice data via InvoiceNow?",
+    "retrieved": [
+      {
+        "chunk_id": "9366ba5b5708ca04",
+        "guide": "gst_invoicenow_requirement",
+        "page": 4,
+        "is_latest": true,
+        "score": 0.9929
+      },
+      {
+        "chunk_id": "342e08a2cfb57b06",
+        "guide": "gst_invoicenow_requirement",
+        "page": 12,
+        "is_latest": true,
+        "score": 0.9904
+      },
+      {
+        "chunk_id": "817fe4b61a95c45b",
+        "guide": "gst_invoicenow_requirement",
+        "page": 10,
+        "is_latest": true,
+        "score": 0.9899
+      },
+      {
+        "chunk_id": "91022009b7cc664d",
+        "guide": "gst_invoicenow_requirement",
+        "page": 12,
+        "is_latest": true,
+        "score": 0.9826
+      },
+      {
+        "chunk_id": "cb6317206649c50d",
+        "guide": "gst_invoicenow_requirement",
+        "page": 12,
+        "is_latest": true,
+        "score": 0.9752
+      }
+    ],
+    "strict": {
+      "recall@5": 0.5,
+      "mrr": 0.3333333333333333,
+      "ndcg@5": 0.3065735963827292
+    },
+    "lenient": {
+      "recall@5": 0.5,
+      "mrr": 0.3333333333333333,
+      "ndcg@5": 0.3065735963827292
+    }
+  },
+  {
+    "id": "q10",
+    "type": "multi_hop",
+    "query": "Is the sale of a non-residential property subject to GST, and which GST category code and rate would a GST-registered seller use for it when submitting invoice data via InvoiceNow?",
+    "retrieved": [
+      {
+        "chunk_id": "80831d976556e576",
+        "guide": "gst_invoicenow_requirement",
+        "page": 82,
+        "is_latest": true,
+        "score": 0.9212
+      },
+      {
+        "chunk_id": "9e06b459fb5b3ab5",
+        "guide": "gst_invoicenow_requirement",
+        "page": 81,
+        "is_latest": true,
+        "score": 0.9205
+      },
+      {
+        "chunk_id": "0a76278f9a628d7a",
+        "guide": "gst_invoicenow_requirement",
+        "page": 22,
+        "is_latest": true,
+        "score": 0.9
+      },
+      {
+        "chunk_id": "78c0dadb4807dc1d",
+        "guide": "gst_invoicenow_requirement",
+        "page": 25,
+        "is_latest": true,
+        "score": 0.8731
+      },
+      {
+        "chunk_id": "03c4aadcc43d6e57",
+        "guide": "gst_invoicenow_requirement",
+        "page": 41,
+        "is_latest": true,
+        "score": 0.8582
+      }
+    ],
+    "strict": {
+      "recall@5": 0.5,
+      "mrr": 0.5,
+      "ndcg@5": 0.38685280723454163
+    },
+    "lenient": {
+      "recall@5": 0.5,
+      "mrr": 0.5,
+      "ndcg@5": 0.38685280723454163
+    }
+  },
+  {
+    "id": "q11",
+    "type": "pronoun",
+    "query": "How much do I need to spend to qualify for this scheme?",
+    "retrieved": [
+      {
+        "chunk_id": "11d80e9fa3ca9c7b",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 7,
+        "is_latest": true,
+        "score": 0.4839
+      },
+      {
+        "chunk_id": "858ee16c98345b74",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 6,
+        "is_latest": true,
+        "score": 0.0117
+      },
+      {
+        "chunk_id": "e4a8e813fe8a8fd0",
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page": 8,
+        "is_latest": true,
+        "score": 0.0052
+      },
+      {
+        "chunk_id": "75debe1809708fa9",
+        "guide": "gst_invoicenow_requirement",
+        "page": 14,
+        "is_latest": true,
+        "score": 0.0045
+      },
+      {
+        "chunk_id": "88ecd82fbec75935",
+        "guide": "gst_invoicenow_requirement",
+        "page": 59,
+        "is_latest": true,
+        "score": 0.004
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 1.0
+    }
+  },
+  {
+    "id": "q12",
+    "type": "pronoun",
+    "query": "What if it is sold together with furniture and fittings?",
+    "retrieved": [
+      {
+        "chunk_id": "9af987c162c85b41",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 19,
+        "is_latest": true,
+        "score": 0.9311
+      },
+      {
+        "chunk_id": "7eece56b6a1be519",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 5,
+        "is_latest": true,
+        "score": 0.8242
+      },
+      {
+        "chunk_id": "b0558ea0a32047d5",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 24,
+        "is_latest": true,
+        "score": 0.2511
+      },
+      {
+        "chunk_id": "1d74d326fe06b5bb",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 27,
+        "is_latest": true,
+        "score": 0.2142
+      },
+      {
+        "chunk_id": "f00de93a06a23d3b",
+        "guide": "gst_property_owners_holding_companies",
+        "page": 30,
+        "is_latest": true,
+        "score": 0.2137
+      }
+    ],
+    "strict": {
+      "recall@5": 1.0,
+      "mrr": 0.5,
+      "ndcg@5": 0.6309297535714575
+    },
+    "lenient": {
+      "recall@5": 1.0,
+      "mrr": 0.5,
+      "ndcg@5": 0.6309297535714575
+    }
+  }
+]

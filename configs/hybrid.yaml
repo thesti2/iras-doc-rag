@@ -1,0 +1,11 @@
+# Phase 3: hybrid search = dense embeddings + BM25 keywords, fused with reciprocal rank
+# fusion (RRF), on the docling_context chunks. No reranker: the top 5 fused hits are used.
+base: configs/docling_context.yaml
+name: hybrid
+index_name: docling_context   # reuse those chunks: ingestion is identical
+
+retriever:
+  mode: hybrid
+  fetch_k: 50          # hits taken from each search before fusing
+  rrf_k: 60            # RRF damping constant
+  candidates: 30       # fused hits kept (what a reranker would see)

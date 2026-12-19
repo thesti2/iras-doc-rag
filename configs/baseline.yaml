@@ -30,13 +30,13 @@ store:
   table: chunks
 
 retriever:
-  mode: dense           # Phase 3 adds "hybrid"
+  mode: dense           # dense | bm25 | hybrid (dense + BM25 fused with RRF)
   candidates: 30        # how many hits to fetch before reranking
   top_k: 5              # how many hits to keep after reranking
   latest_only: true     # metadata filter: only chunks from guides marked is_latest
 
 reranker:
-  name: none            # Phase 3 adds "bge"
+  name: none            # none | bge (bge-reranker-v2-m3 container)
 
 llm:                    # answers (local, via Ollama)
   provider: ollama
