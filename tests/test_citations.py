@@ -21,8 +21,8 @@ def test_citation_precision_and_recall():
 
 def test_out_of_scope_needs_not_found():
     ref = {"type": "out_of_scope", "sources": []}
-    assert scope_evaluator({}, {"found": False}, ref)["score"] == 1
-    assert scope_evaluator({}, {"found": True}, ref)["score"] == 0
+    assert scope_evaluator({}, {"answer": "Not found in the guides."}, ref)["score"] == 1
+    assert scope_evaluator({}, {"answer": "It is 10% [1]."}, ref)["score"] == 0
     assert citation_evaluator({}, {"citations": []}, ref) == {"results": []}
 
 

@@ -169,3 +169,8 @@ class Answer:
     citations: list[Citation]
     hits: list[SearchHit]
     found: bool  # False when the guides don't contain the answer
+    # Set by the agent (Phase 4); the single-step pipeline leaves the defaults.
+    route: str = "retrieve"  # retrieve | direct | clarify
+    grounded: bool | None = None  # grounding check result; None = not checked
+    disclaimer: str = ""  # kept apart from `text` so evals judge only the answer itself
+    steps: list[str] = field(default_factory=list)  # what the agent did, one line per step

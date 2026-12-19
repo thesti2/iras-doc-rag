@@ -1,0 +1,13 @@
+# Phase 4: LangGraph agent on top of hybrid search + BGE reranker (configs/hybrid_rerank.yaml).
+# route -> rewrite/split -> search -> grade (retry) -> generate -> grounding check (retry)
+base: configs/hybrid_rerank.yaml
+name: agent
+
+agent:
+  max_parts: 3         # sub-questions a question may be split into
+  max_searches: 2      # search rounds: the first one plus retries with a reworded query
+  max_drafts: 2        # answers written before replying "Not found in the guides."
+  max_sources: 8       # chunks shown to the answer model, relevant ones first
+
+llm:
+  num_ctx: 16384       # up to 8 chunks (some are long tables) instead of 5

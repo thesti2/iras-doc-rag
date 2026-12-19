@@ -181,6 +181,16 @@ class ParadeDBStore:
             rows = conn.execute(statement, [query, *params, limit]).fetchall()
         return [SearchHit(chunk=self._to_chunk(r[:-1]), score=float(r[-1])) for r in rows]
 
+    def get_chunk(self, index_name: str, source_id: str, chunk_index: int) -> Chunk | None:
+        """One chunk by its position in a guide, or None if there is no such chunk."""
+        query = sql.SQL(
+            "SELECT {columns} FROM {table} "
+            "WHERE index_name = %s AND source_id = %s AND chunk_index = %s LIMIT 1"
+        ).format(columns=self._select_columns(), table=self.table)
+        with self._connect() as conn:
+            row = conn.execute(query, [index_name, source_id, chunk_index]).fetchone()
+        return self._to_chunk(row) if row else None
+
     def all_chunks(self, index_name: str) -> list[Chunk]:
         """Every chunk of an index, in document order (used by the eval label mapping)."""
         query = sql.SQL(

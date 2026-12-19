@@ -168,12 +168,53 @@ Notes:
 - BM25 term statistics are computed over the whole table (all configs), not per config.
 
 ## Phase 4: LangGraph agentic flow
-- [ ] Router (answer directly / retrieve / clarify)
-- [ ] Query rewriting and decomposition, including metadata filters taken from the question (e.g. guide)
-- [ ] Retrieve (hybrid + rerank) and grade documents with corrective retry (retry limit)
-- [ ] Generate with citations + "not tax advice" disclaimer
-- [ ] Grounding check (regenerate or "not found in the guides")
-- [ ] Answer eval on the agent
+- [x] Router (answer directly / retrieve / clarify)
+- [x] Query rewriting and decomposition, including metadata filters taken from the question:
+      each part is searched on its own, in the guide it is about (latest-only filter stays on)
+- [x] Retrieve (hybrid + rerank) and grade documents with corrective retry (retry limit)
+- [x] Lead-in chunks: each relevant chunk brings the chunk before it in the same section
+- [x] Generate with citations + "not tax advice" disclaimer (kept apart from the answer text)
+- [x] Grounding check (regenerate with the reasons, then "Not found in the guides.")
+- [x] `agent` block in the config switches a pipeline to the agent: `agent`, `agent_no_rerank`
+- [x] `ask --steps` shows what the agent did; every step is also a node in the LangSmith trace
+- [x] Answer eval on the agent, with conversation history and a new `source_recall` metric
+
+### Phase 4 results (14 questions, docling_context chunks, judge gemma4:e4b)
+Answers (LangSmith `agent-38636981`, `agent_no_rerank-2f285503`; earlier rows from Phases 2-3):
+
+| config          | faithful. | ans. rel. | ctx prec. | ctx recall | cite P | cite R | source recall | scope |
+|-----------------|-----------|-----------|-----------|------------|--------|--------|---------------|-------|
+| docling_context | 0.98*     | 0.81      | 0.68      | 0.96       | 0.58   | 0.79   | 0.875         | 1.00  |
+| hybrid          | 0.96      | 0.75      | 0.71      | 0.93       | 0.75   | 0.88   | 0.875         | 1.00  |
+| hybrid_rerank   | 0.96      | 0.73      | 0.67      | 0.79       | 0.64   | 0.83   | 0.833         | 1.00  |
+| agent           | 0.96      | 0.77      | 0.70      | 0.92       | 0.69   | 0.88   | 0.875         | 1.00  |
+| agent_no_rerank | 0.99      | 0.79      | 0.76      | 0.97       | 0.74   | 0.88   | 0.875         | 1.00  |
+
+\* 11 of 12 questions (judge JSON failure on q08).
+Source recall = share of labelled quotes in the chunks the LLM saw. For the single-step configs
+it is their strict recall@5 from Phase 3. The agent may show up to 8 chunks instead of 5.
+Speed: 15.4 s per question for `agent`, 14.3 s for `agent_no_rerank`.
+
+Notes:
+- Like for like (same retrieval), the agent beats single-step hybrid_rerank on every answer
+  metric except faithfulness and scope, which are level. Against plain hybrid the gain is
+  small: 12 in-scope questions, so one question moves a score by up to 0.08.
+- q09 (two guides) is answered in full for the first time, by both agents: splitting the
+  question and searching each guide separately finds the S$1 million threshold.
+- The reranker still does not help. q04 ("by when must invoice data be submitted") stays wrong
+  with it: the question is already self-contained, so rewriting leaves it unchanged, and the
+  reranker again prefers the start-date chunks. Phase 3 expected rewriting to fix this; it
+  did not. Without the reranker q04 is correct.
+- q10 without the reranker misses the category-code table. The answer gives the 9% rate while
+  saying the sources do not state it, and the grounding check let that through.
+- The grounding check compares an answer with its sources, so it cannot notice that better
+  sources exist (q04). It rejected one draft in the 28 answers (q10, a wrong extra code).
+- The search retry only fired on the out-of-scope questions, where it correctly found nothing.
+- Found on a development question outside the golden set: "Can a student pass holder claim a
+  tourist refund?" was answered "yes" and passed the check. The guide says no. Causes: grading
+  deleted the chunk with the rule, and the model concluded before reading the rule. Fixes:
+  grading only orders chunks, lead-in chunks, rule-first answers, and a checker that answers
+  the question itself before judging. The golden set has no exclusion question like this one.
 
 ## Phase 5: FastAPI, security, tracing
 - [ ] FastAPI app (`/ask`, `/health`, `/metrics`), with optional metadata filters on `/ask`

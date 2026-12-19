@@ -13,6 +13,10 @@ The evaluators:
   Citations (deterministic, in-scope questions only)
     citation_precision  share of cited (guide, page) pairs that match a labelled source
     citation_recall     share of labelled sources that the answer cites
+  Sources (deterministic, in-scope questions only)
+    source_recall       share of labelled quotes contained in the chunks the LLM was shown.
+                        Equals strict recall@5 for the single-step pipeline; for the agent
+                        it also covers query rewriting, splitting, retries and grading.
   Scope handling (all questions)
     scope_handling      1 if the pipeline answers in-scope questions and replies
                         "Not found in the guides" to out-of-scope ones
@@ -25,6 +29,7 @@ stay comparable. A local copy of the results is written to eval/results/<config 
 import asyncio
 import hashlib
 import json
+import time
 from collections import defaultdict
 from datetime import UTC, datetime
 from statistics import mean
@@ -43,9 +48,10 @@ from ragas.metrics.collections import (
 
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.eval.golden import GoldenItem, load_golden_set
+from iras_doc_rag.eval.matching import contains_quote
 from iras_doc_rag.eval.retrieval_eval import results_dir
 from iras_doc_rag.llm import LOCAL_TIMEOUT_SECONDS, endpoint, ollama_model
-from iras_doc_rag.rag import BaselineRAG
+from iras_doc_rag.rag import build_rag, is_not_found
 from iras_doc_rag.settings import get_settings, require
 from iras_doc_rag.sources import load_sources
 
@@ -108,9 +114,24 @@ def citation_evaluator(inputs: dict, outputs: dict, reference_outputs: dict) -> 
     }
 
 
+def source_evaluator(inputs: dict, outputs: dict, reference_outputs: dict) -> dict:
+    sources = reference_outputs["sources"]
+    if not sources:
+        return {"results": []}
+    shown = list(zip(outputs["context_guides"], outputs["contexts"], strict=True))
+    found = [
+        any(guide == s["guide"] and contains_quote(s["quote"], text) for guide, text in shown)
+        for s in sources
+    ]
+    return {"key": "source_recall", "score": sum(found) / len(found)}
+
+
 def scope_evaluator(inputs: dict, outputs: dict, reference_outputs: dict) -> dict:
-    in_scope = reference_outputs["type"] != "out_of_scope"
-    return {"key": "scope_handling", "score": int(outputs["found"] == in_scope)}
+    # An out-of-scope question must get the "not found" reply. Asking the user to clarify
+    # (an agent route) is not an answer from the guides, but it isn't a refusal either.
+    if reference_outputs["type"] == "out_of_scope":
+        return {"key": "scope_handling", "score": int(is_not_found(outputs["answer"]))}
+    return {"key": "scope_handling", "score": int(outputs["found"])}
 
 
 def make_ragas_evaluator(cfg: PipelineConfig):
@@ -192,11 +213,13 @@ def run_answer_eval(cfg: PipelineConfig, with_ragas: bool = True) -> dict:
     known = {s.id for s in load_sources(cfg.path(cfg.sources))}
     items = load_golden_set(cfg.path(cfg.eval.golden_set), known)
     dataset = sync_dataset(client, cfg, items)
-    rag = BaselineRAG(cfg)
+    rag = build_rag(cfg)
 
     def target(inputs: dict) -> dict:
-        # The baseline ignores `history`; the Phase 4 agent uses it to resolve follow-ups.
-        answer = rag.answer(inputs["question"])
+        # The single-step pipeline ignores `history`; the agent uses it for follow-ups.
+        started = time.perf_counter()
+        answer = rag.answer(inputs["question"], history=inputs.get("history"))
+        seconds = time.perf_counter() - started
         return {
             "answer": answer.text,
             "found": answer.found,
@@ -210,13 +233,18 @@ def run_answer_eval(cfg: PipelineConfig, with_ragas: bool = True) -> dict:
                 for c in answer.citations
             ],
             "contexts": [h.chunk.text for h in answer.hits],
+            "context_guides": [h.chunk.source_id for h in answer.hits],
+            "route": answer.route,
+            "grounded": answer.grounded,
+            "steps": answer.steps,
+            "seconds": round(seconds, 1),
         }
 
     # Stage 1: answer every question, score citations and scope.
     answered = client.evaluate(
         target,
         data=dataset,
-        evaluators=[citation_evaluator, scope_evaluator],
+        evaluators=[citation_evaluator, source_evaluator, scope_evaluator],
         experiment_prefix=cfg.name,
         metadata={"config": cfg.model_dump(), "llm": cfg.llm.model, "judge": cfg.eval.judge.model},
         max_concurrency=cfg.eval.concurrency,
@@ -240,15 +268,19 @@ def run_answer_eval(cfg: PipelineConfig, with_ragas: bool = True) -> dict:
 def _save_local(cfg: PipelineConfig, experiment: str, rows: list) -> dict:
     per_question = []
     for row in rows:
-        example, run = row["example"], row["run"]
+        example, outputs = row["example"], row["run"].outputs or {}
         per_question.append(
             {
                 "id": example.inputs["id"],
                 "type": example.outputs["type"],
                 "question": example.inputs["question"],
-                "answer": (run.outputs or {}).get("answer"),
-                "found": (run.outputs or {}).get("found"),
-                "citations": (run.outputs or {}).get("citations"),
+                "answer": outputs.get("answer"),
+                "found": outputs.get("found"),
+                "citations": outputs.get("citations"),
+                "route": outputs.get("route"),
+                "grounded": outputs.get("grounded"),
+                "steps": outputs.get("steps"),
+                "seconds": outputs.get("seconds"),
                 "scores": {r.key: r.score for r in row["evaluation_results"]["results"]},
             }
         )
@@ -266,6 +298,7 @@ def _save_local(cfg: PipelineConfig, experiment: str, rows: list) -> dict:
         "config": cfg.name,
         "experiment": experiment,
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "seconds_per_question": round(mean(r["seconds"] or 0 for r in per_question), 1),
         "overall": averages(per_question),
         "by_type": {
             t: averages([r for r in per_question if r["type"] == t])

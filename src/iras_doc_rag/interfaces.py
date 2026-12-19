@@ -8,7 +8,14 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
-from iras_doc_rag.models import Chunk, ParsedDocument, SearchFilter, SearchHit, SourceDoc
+from iras_doc_rag.models import (
+    Answer,
+    Chunk,
+    ParsedDocument,
+    SearchFilter,
+    SearchHit,
+    SourceDoc,
+)
 
 
 class Parser(Protocol):
@@ -60,6 +67,10 @@ class VectorStore(Protocol):
         """Best keyword matches for the query text (BM25)."""
         ...
 
+    def get_chunk(self, index_name: str, source_id: str, chunk_index: int) -> Chunk | None:
+        """One chunk by its position in a guide, or None if there is no such chunk."""
+        ...
+
     def all_chunks(self, index_name: str) -> list[Chunk]: ...
 
 
@@ -67,3 +78,9 @@ class Reranker(Protocol):
     """Reorders candidate hits and keeps the best `top_k`."""
 
     def rerank(self, query: str, hits: list[SearchHit], top_k: int) -> list[SearchHit]: ...
+
+
+class RAGPipeline(Protocol):
+    """Answers a question from the indexed guides (BaselineRAG or the LangGraph agent)."""
+
+    def answer(self, question: str, history: list[dict] | None = None) -> Answer: ...

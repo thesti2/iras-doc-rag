@@ -13,7 +13,7 @@ dates), from the config's `retriever` block unless a caller passes its own.
 
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.interfaces import Embedder, Reranker, VectorStore
-from iras_doc_rag.models import SearchFilter, SearchHit
+from iras_doc_rag.models import Chunk, SearchFilter, SearchHit
 from iras_doc_rag.registry import build
 from iras_doc_rag.retrieval.fusion import reciprocal_rank_fusion
 
@@ -81,6 +81,18 @@ class Retriever:
             keyword = self.store.bm25_search(self.index_name, query, per_search, filters)
             return reciprocal_rank_fusion([dense, keyword], k=self.rrf_k, limit=limit)
         raise ValueError(f"Unknown retriever mode '{self.mode}' (dense, bm25 or hybrid)")
+
+    def lead_in(self, chunk: Chunk) -> Chunk | None:
+        """The chunk just before this one, if it belongs to the same section.
+
+        Chunkers split long sections, so a list or definition can end up without the rule
+        it belongs to. The rule is usually the chunk before it, and often ranks low in the
+        search because it doesn't contain the question's words.
+        """
+        previous = self.store.get_chunk(self.index_name, chunk.source_id, chunk.chunk_index - 1)
+        if previous is None or not chunk.section_path:
+            return None
+        return previous if previous.section_path[:1] == chunk.section_path[:1] else None
 
     def _dense(self, query: str, limit: int, filters: SearchFilter) -> list[SearchHit]:
         vector = self.embedder.embed_query(query)

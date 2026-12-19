@@ -1,0 +1,7 @@
+# Phase 4: the same agent without the reranker, to see whether reranking helps once the
+# questions have been rewritten (in Phase 3 it did not help on the raw questions).
+base: configs/agent.yaml
+name: agent_no_rerank
+
+reranker:
+  name: none

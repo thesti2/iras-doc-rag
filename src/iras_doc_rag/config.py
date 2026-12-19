@@ -79,6 +79,15 @@ class EvalConfig(BaseModel):
     judge_embedding_model: str = "text-embedding-3-small"
 
 
+class AgentConfig(BaseModel):
+    """Limits for the LangGraph agent (agent/graph.py). Each one keeps a loop finite."""
+
+    max_parts: int = 3  # sub-questions a question may be split into
+    max_searches: int = 2  # search rounds: the first one plus retries with a new query
+    max_drafts: int = 2  # answers written before giving up with "not found"
+    max_sources: int = 8  # chunks shown to the answer model, relevant ones first
+
+
 class PipelineConfig(BaseModel):
     name: str  # names the eval results folder and LangSmith experiments
     # Stored chunks to use. Defaults to `name`; set it to reuse another config's index
@@ -93,6 +102,8 @@ class PipelineConfig(BaseModel):
     retriever: RetrieverConfig = RetrieverConfig()
     reranker: ComponentConfig = ComponentConfig(name="none")
     llm: LLMConfig
+    # Present = answer with the LangGraph agent; absent = one retrieve-then-answer step.
+    agent: AgentConfig | None = None
     eval: EvalConfig
 
     @property

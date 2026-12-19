@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> None:
     ask = sub.add_parser("ask", help="answer one question")
     ask.add_argument("question")
     ask.add_argument("--config", default=DEFAULT_CONFIG)
+    ask.add_argument("--steps", action="store_true", help="show what the agent did")
 
     args = parser.parse_args(argv)
 
@@ -97,14 +98,18 @@ def main(argv: list[str] | None = None) -> None:
 
         ingest(cfg)
     elif args.command == "ask":
-        from iras_doc_rag.rag import BaselineRAG
+        from iras_doc_rag.rag import build_rag
 
-        answer = BaselineRAG(cfg).answer(args.question)
+        answer = build_rag(cfg).answer(args.question)
+        if args.steps and answer.steps:
+            print("\n".join(answer.steps) + "\n")
         print(answer.text)
         if answer.citations:
             print("\nSources:")
             for c in answer.citations:
                 print(f"  [{c.marker}] {c.label()}")
+        if answer.disclaimer:
+            print(f"\n{answer.disclaimer}")
     elif args.command == "eval-retrieval":
         from iras_doc_rag.eval.retrieval_eval import print_summary, run_retrieval_eval
 

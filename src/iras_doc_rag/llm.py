@@ -62,6 +62,8 @@ def build_chat_model(cfg: LLMConfig) -> ChatOpenAI:
         kwargs["temperature"] = cfg.temperature
     if cfg.reasoning_effort is not None:
         kwargs["reasoning_effort"] = cfg.reasoning_effort
+    if cfg.max_tokens is not None:
+        kwargs["max_tokens"] = cfg.max_tokens
     if cfg.provider == "ollama":
         kwargs["timeout"] = LOCAL_TIMEOUT_SECONDS
     return ChatOpenAI(**kwargs)

@@ -1,10 +1,11 @@
-"""Baseline RAG: retrieve the top chunks, then ask the LLM to answer from them only.
+"""Single-step RAG: retrieve the top chunks, then ask the LLM to answer from them only.
 
 Citations are made deterministically: the LLM only marks which numbered source it
 used ([1], [2], ...), and the code maps those numbers back to guide + section + page.
 The LLM never writes page numbers itself, so it cannot invent them.
 
-Phase 4 replaces this single step with the LangGraph agent.
+`build_rag` picks between this single step and the LangGraph agent (agent/graph.py),
+which reuses the source formatting and citation code below.
 """
 
 import re
@@ -12,6 +13,7 @@ import re
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from iras_doc_rag.config import PipelineConfig
+from iras_doc_rag.interfaces import RAGPipeline
 from iras_doc_rag.llm import build_chat_model
 from iras_doc_rag.models import Answer, Citation, SearchHit
 from iras_doc_rag.retrieval.retriever import Retriever
@@ -76,7 +78,8 @@ class BaselineRAG:
         self.retriever = Retriever.from_config(cfg)
         self.llm = build_chat_model(cfg.llm)
 
-    def answer(self, question: str) -> Answer:
+    def answer(self, question: str, history: list[dict] | None = None) -> Answer:
+        # `history` is ignored: resolving follow-ups ("this scheme") is the agent's job.
         hits = self.retriever.retrieve(question)
         messages = [
             SystemMessage(SYSTEM_PROMPT),
@@ -86,3 +89,12 @@ class BaselineRAG:
         found = not is_not_found(text)
         citations = citations_from_markers(text, hits) if found else []
         return Answer(question=question, text=text, citations=citations, hits=hits, found=found)
+
+
+def build_rag(cfg: PipelineConfig) -> RAGPipeline:
+    """The pipeline a config asks for: the agent if it has an `agent` block."""
+    if cfg.agent is None:
+        return BaselineRAG(cfg)
+    from iras_doc_rag.agent.graph import AgentRAG  # here, because it imports this module
+
+    return AgentRAG(cfg)
