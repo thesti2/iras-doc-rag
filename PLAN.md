@@ -287,5 +287,25 @@ Known limits:
 - One question at a time (local model); others wait up to 60 s, then get "busy" (503).
 
 ## Phase 6: Ablations, README, architecture
-- [ ] Define and run the ablation configurations
-- [ ] README with architecture diagram, ablation table and lessons learned
+- [x] Define and run the ablation configurations: `scripts/ablation.py` builds one table from the
+      saved results (`--run` first runs evals that have none) -> `eval/results/ablation.md`
+- [x] README with architecture diagram, ablation table and lessons learned
+
+### Phase 6 results
+Only `hybrid_rerank_fused` needed a new answer eval; it had retrieval scores only. The other
+results were reused: the configs without the agent ignore the chat history, and the stricter
+scope rule from Phase 4 changes none of their saved scores.
+
+| config              | faithful. | ans. rel. | ctx prec. | ctx recall | cite P | cite R | source recall | scope | s/question |
+|---------------------|-----------|-----------|-----------|------------|--------|--------|---------------|-------|------------|
+| hybrid_rerank_fused | 1.00      | 0.81      | 0.72      | 0.96       | 0.77   | 0.92   | 0.917         | 1.00  | 3.9        |
+| agent_rerank_fused  | 0.95      | 0.79      | 0.72      | 1.00       | 0.75   | 0.96   | 0.958         | 1.00  | 13.7       |
+
+- On the golden set, the agent's gain over the same search without it is one question (q09, two
+  guides), for 3.5x the time. The faithfulness gap is q10, where the agent's answer is correct
+  but the judge gave 0.4.
+- Outside the golden set, on "I hold a Student Pass. Can I claim a tourist refund?",
+  `hybrid_rerank_fused` opens with "Yes, you can claim" and ends with "No, you cannot"; the agent
+  answers no, consistently. One example, and part of the difference may be the agent's prompt
+  (state the rule first) rather than the extra steps.
+- Not tested: a larger LLM, and the agent's prompt without the agent.

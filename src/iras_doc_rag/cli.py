@@ -11,6 +11,7 @@ Commands:
   eval-api         ask the golden questions through a running API; checks quality and cache
   eval-security    PII masking and prompt-injection blocking on labelled samples
   eval-context     recall@k with vs without contextual chunks (compares two or more configs)
+  ablation         one table comparing all setups, built from the saved eval results
 """
 
 import argparse
@@ -64,6 +65,11 @@ def main(argv: list[str] | None = None) -> None:
     api.add_argument("--url", default="http://127.0.0.1:8000")
     sub.add_parser("eval-security", help="PII masking and prompt-injection blocking")
 
+    ablation = sub.add_parser("ablation", help="one table comparing all setups")
+    ablation.add_argument(
+        "--run", action="store_true", help="first run the evals that have no saved results"
+    )
+
     ask = sub.add_parser("ask", help="answer one question")
     ask.add_argument("question")
     ask.add_argument("--config", default=DEFAULT_CONFIG)
@@ -114,6 +120,14 @@ def main(argv: list[str] | None = None) -> None:
         items = load_golden_set(cfg.path(cfg.eval.golden_set), known)
         texts = [t for i in items for t in (i.question, *(turn.content for turn in i.history))]
         print(json.dumps(run_security_eval(texts), indent=2, ensure_ascii=False))
+        return
+
+    if args.command == "ablation":
+        from iras_doc_rag.eval.ablation import ABLATION_FILE, run_ablation
+
+        configure_langsmith()
+        print(run_ablation(run=args.run))
+        print(f"Saved: {ABLATION_FILE}")
         return
 
     if args.command in ("serve", "eval-api") and args.config is None:

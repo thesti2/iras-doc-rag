@@ -1,0 +1,219 @@
+# IRAS e-Tax Guide RAG
+
+Ask questions about Singapore tax guides and get answers that cite the guide, section and page.
+Covers three GST guides from IRAS: the InvoiceNow requirement, the Tourist Refund Scheme, and
+property owners. If the guides don't contain the answer, it says so.
+
+> **Not tax advice.** This is a learning project, not an IRAS service. The guides are © IRAS and
+> are downloaded when you set it up, not stored in this repo. A fourth, outdated guide (from the
+> Internet Archive) is there to test that old editions are left out.
+
+```
+$ uv run iras-doc-rag ask "I hold a Student Pass. Can I claim a tourist refund?" --config configs/agent_rerank_fused.yaml
+
+To be eligible for a GST refund under the Tourist Refund Scheme (TRS), you must not be a
+"Specified Person" [2]. A "Specified Person" includes an individual who has in force a Student's
+Pass [1]. Since you hold a Student's Pass, you fall under the definition of a Specified Person and
+therefore do not satisfy the eligibility criteria to claim a tourist refund.
+
+Sources:
+  [2] GST Guide For Visitors on Tourist Refund Scheme (Refund claims made on or after 4 Apr 2019), 4 Determine Eligibility for a Refund under the TRS, p. 6
+  [1] GST Guide For Visitors on Tourist Refund Scheme (Refund claims made on or after 4 Apr 2019), 4 Determine Eligibility for a Refund under the TRS > Specified Person refers to, p. 6
+
+General information from IRAS e-Tax Guides, not tax advice. Check the cited guide or ask IRAS before acting on it.
+```
+
+## Architecture
+
+**Ingestion**, once per guide:
+
+```mermaid
+flowchart LR
+  pdf["IRAS PDFs"] --> docling["Docling<br/>headings, tables,<br/>pages"]
+  docling --> chunk["Chunks by section<br/>tables kept whole"]
+  chunk --> context["LLM adds 1-2<br/>sentences of context"]
+  context --> embed["Embeddings<br/>text-embedding-3-small"]
+  embed --> db[("ParadeDB<br/>pgvector + BM25")]
+```
+
+**Answering**, for every question:
+
+```mermaid
+flowchart TB
+  user(["Question"]) --> clean
+
+  subgraph api["FastAPI"]
+    clean["Clean, block prompt injection"] --> mask["Mask personal data"]
+    mask --> cache{"In cache?"}
+  end
+
+  cache -- no --> route
+
+  subgraph agent["LangGraph agent"]
+    route{"Route"} -- search --> rewrite["Rewrite and split the question"]
+    rewrite --> search["Hybrid search + rerank<br/>30 candidates to 5"]
+    search --> grade{"Anything<br/>relevant?"}
+    grade -- "no: reword, retry once" --> search
+    grade -- yes --> generate["Answer with citations"]
+    generate --> check{"Supported by<br/>the sources?"}
+    check -- "no: redraft once" --> generate
+  end
+
+  cache -- "yes: saved answer" --> reply
+  route -- "greeting or unclear:<br/>reply or ask back" --> reply
+  check -- yes --> reply
+  grade -- "still no" --> nf["Not found in the guides"]
+  check -- "still no" --> nf
+  nf --> reply(["Reply"])
+```
+
+The search runs in ParadeDB (vectors and BM25) and the BGE-reranker-v2-m3 container. The agent's
+decisions and answers come from `qwen3.5:9b` running locally in Ollama. Embeddings come from
+OpenAI. Every step is traced in LangSmith.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/), Docker, [Ollama](https://ollama.com) and an OpenAI API
+key (embeddings only). It was built on a GPU with 8 GB of memory.
+
+```bash
+uv sync
+cp .env.example .env          # add your keys and a Postgres password
+ollama pull qwen3.5:9b-q4_K_M
+ollama pull gemma4:e4b        # only for the evals (RAGAS judge)
+
+# Start the database, reranker and API. With an NVIDIA GPU:
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+# Without one (reranking then takes 72 s per question instead of 0.5 s):
+#   docker compose up -d
+
+uv run iras-doc-rag download
+uv run iras-doc-rag ingest --config configs/docling_context.yaml   # slow: an LLM writes a context per chunk
+```
+
+Then ask from the command line (`--steps` shows what the agent did) or through the API:
+
+```bash
+uv run iras-doc-rag ask "When must new GST registrants use InvoiceNow?" --config configs/agent_rerank_fused.yaml --steps
+
+curl http://127.0.0.1:8000/ask -H "Content-Type: application/json" \
+  -d '{"question": "What is the minimum spend for a tourist refund?"}'
+```
+
+| Endpoint | |
+|---|---|
+| `POST /ask` | Answer with sources. Optional: `history` for follow-ups, `filters` (guides, tax types, dates, older editions) |
+| `GET /guides` | The guides and their ids |
+| `GET /health` | 200 if every service it needs responds, otherwise 503 |
+| `GET /metrics` | Prometheus metrics |
+| `/docs` | Try it in the browser |
+
+## Swap a component
+
+A YAML file in `configs/` describes one complete pipeline. A config can extend another and list
+only what differs:
+
+```yaml
+base: configs/hybrid.yaml
+name: hybrid_rerank
+reranker:
+  name: bge
+```
+
+To add a parser, chunker, embedder, database or reranker, implement its interface from
+`interfaces.py` and add one line to `registry.py`.
+
+## Results
+
+Measured on a golden set of 14 questions: 12 that the guides answer and 2 that they don't. Each
+row adds one thing to the setup it names.
+
+| Setup | What changes | Source recall | Citation P / R | Context recall | Faithfulness | Time |
+|---|---|---|---|---|---|---|
+| `baseline` | PyPDF, recursive chunks, dense search | 0.75 | 0.60 / 0.71 | 0.88 | 0.97 | - |
+| `docling` | `baseline` + Docling, hierarchy-aware chunks | 0.79 | 0.65 / 0.79 | 0.88 | 0.88 | - |
+| `docling_context` | `docling` + LLM-written context per chunk | 0.88 | 0.58 / 0.79 | 0.96 | 0.98* | - |
+| `hybrid` | `docling_context` + BM25 | 0.88 | 0.75 / 0.88 | 0.93 | 0.96 | - |
+| `hybrid_rerank` | `hybrid` + reranker, replacing the search order | 0.83 | 0.64 / 0.83 | 0.79 | 0.96 | - |
+| `hybrid_rerank_fused` | `hybrid` + reranker, combined with the search order | 0.92 | **0.77** / 0.92 | 0.96 | **1.00** | **3.9 s** |
+| `agent_no_rerank` | `hybrid` + agent | 0.88 | 0.74 / 0.88 | 0.97 | 0.99 | 14.3 s |
+| `agent` | `hybrid_rerank` + agent | 0.88 | 0.69 / 0.88 | 0.92 | 0.96 | 15.4 s |
+| `agent_rerank_fused` (default) | `hybrid_rerank_fused` + agent | **0.96** | 0.75 / **0.96** | **1.00** | 0.95 | 13.7 s |
+
+- **Source recall:** share of the labelled quotes that reached the LLM. Without the agent this is
+  recall@5.
+- **Citation P / R:** do the cited guide and page match the labelled ones?
+- **Context recall, faithfulness:** RAGAS scores from a local judge, `gemma4:e4b`.
+- **Time:** per question, on an RTX 3060 Ti. "-" = not measured.
+- \* 11 of 12 questions; the judge failed on one.
+
+**Read small gaps with care:** one question moves a score by up to 0.08. From `baseline`
+to the default, source recall rises by 2.5 questions out of 12. The default's lead over
+`hybrid_rerank_fused` rests on one question, and the combined ranking was designed after looking
+at these same questions. Treat the order of the top rows as promising, not proven.
+
+All metrics: [`ablation.md`](src/iras_doc_rag/eval/results/ablation.md), built by
+`uv run python scripts/ablation.py`. Other checks:
+
+| Check | Result |
+|---|---|
+| Table extraction, 6 tables | Docling finds cells with F1 0.95 and keeps 87% of rows intact; PyPDF keeps 80% |
+| Latest-edition filter turned off | 20% of the top 5 chunks come from an outdated guide |
+| Golden set through the API | Same 14 answers as without it; repeats take 3 ms |
+| Personal data masked | 21 of 23 made-up samples |
+| Prompt injections blocked | 14 of 16 made-up samples; 0 of 41 normal questions affected |
+
+## Lessons learned
+
+1. **Better chunks helped more than a smarter pipeline.** Docling plus a written context per chunk
+   raised source recall from 0.75 to 0.88. The agent on top of the best search added one question.
+2. **A reranker can make things worse.** It scored 26 of 30 chunks above 0.9 for one question, so
+   its order was close to random and the right chunk fell from 2nd to 14th. Combining its order
+   with the search order, instead of replacing it, fixed that.
+3. **The agent earns its cost on hard questions.** It takes 3.5 times as long. Only the agent
+   setups fully answered a question that spans two guides, because they search for each part
+   separately. The agent also asks back when a question is unclear. On the simple golden questions
+   `hybrid_rerank_fused` does as well, but on the student pass question above it opens with "Yes,
+   you can claim" and ends with "No, you cannot". That is why the agent is the default; for speed,
+   set `API_CONFIG`.
+4. **Good scores can hide a wrong answer.** An early agent told student pass holders they can claim
+   a refund; the guide says the opposite. No golden question covers an exclusion like that, so only
+   trying other questions by hand found it.
+5. **Never drop context to save space.** That error happened because a grading step deleted the
+   chunk holding the rule and kept only the list of people it applies to. Grading now reorders
+   chunks, and each relevant chunk brings along the one before it.
+6. **A small judge is noisy.** It gave 0.4 for faithfulness to an answer that is correct, and at
+   times returned broken JSON. Scores that need no LLM (citations, source recall)
+   don't have that problem.
+7. **Label quotes, not chunk ids.** Every parser and chunker makes different chunks. Because the
+   golden set stores short quotes, all nine setups could be scored with the same labels.
+
+## Limits
+
+- **No login or per-user rate limit.** The API is published on this machine only.
+- **The database (5432) and reranker (8080) are reachable from your network.** This is a deliberate
+  choice. Use a strong `POSTGRES_PASSWORD`; the reranker has no password, so run this on a network
+  you trust. `POSTGRES_PORT` and `RERANKER_PORT` change the ports.
+- **Masking works by pattern.** NRIC, phone, email, card and company numbers are found; names and
+  street addresses in free text are not.
+- **The grounding check sees only the chunks that were found.** It can't tell that search missed a
+  better one.
+- **One question at a time**, at about 14 seconds each. Others wait up to 60 seconds, then get
+  "busy". Repeated questions come from an in-memory cache in milliseconds.
+
+## Project layout
+
+```
+configs/                one YAML file per pipeline setup
+data/sources.yaml       the guides; everything else in data/ is gitignored
+scripts/                download, ingest, eval and ablation entry points
+src/iras_doc_rag/
+  ingest/               parsers, chunkers, contextualizer, embeddings, indexer
+  retrieval/            ParadeDB store, RRF, reranker
+  agent/                LangGraph workflow and prompts
+  api/                  FastAPI, sanitizer, masking, cache, logs, metrics
+  eval/                 golden set, evals and their results
+```
+
+`uv run pytest` and `uv run ruff check src tests scripts` run the tests and linter. `PLAN.md` has
+the history: what each phase built, its results and the known failures.

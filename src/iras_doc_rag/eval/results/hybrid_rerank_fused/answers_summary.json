@@ -1,0 +1,61 @@
+{
+  "config": "hybrid_rerank_fused",
+  "experiment": "hybrid_rerank_fused-23a8b0bf",
+  "run_at": "2026-12-19T17:15:22+00:00",
+  "seconds_per_question": 3.9,
+  "overall": {
+    "answer_relevancy": 0.8136,
+    "citation_precision": 0.7708,
+    "citation_recall": 0.9167,
+    "context_precision": 0.725,
+    "context_recall": 0.9583,
+    "faithfulness": 1.0,
+    "scope_handling": 1,
+    "source_recall": 0.9167
+  },
+  "by_type": {
+    "multi_hop": {
+      "answer_relevancy": 0.7406,
+      "citation_precision": 0.5,
+      "citation_recall": 0.5,
+      "context_precision": 0.0,
+      "context_recall": 0.75,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 0.5
+    },
+    "out_of_scope": {
+      "scope_handling": 1
+    },
+    "pronoun": {
+      "answer_relevancy": 0.5982,
+      "citation_precision": 0.75,
+      "citation_recall": 1.0,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 1.0
+    },
+    "simple": {
+      "answer_relevancy": 0.8576,
+      "citation_precision": 0.9,
+      "citation_recall": 1.0,
+      "context_precision": 0.84,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 1.0
+    },
+    "table": {
+      "answer_relevancy": 0.9326,
+      "citation_precision": 0.75,
+      "citation_recall": 1.0,
+      "context_precision": 0.8333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 1.0
+    }
+  }
+}
