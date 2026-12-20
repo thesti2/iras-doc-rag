@@ -17,22 +17,27 @@ Checks before building (a blocked model stopped one AWS test, so this comes firs
 - [x] The account may use the models in Singapore: limits for `gpt-5.6-luna` and `text-embedding-3-small` are above zero
 - [x] The sign-in may create resources and assign roles
 - [x] Agentic retrieval (`medium`), Content Understanding and Functions Flex Consumption are offered in Singapore
-- [ ] Personal data detection works in Singapore, or pick the nearest region
+- [x] Personal data detection works in Singapore, through the Foundry resource
 
 Build
-- [ ] `.gitignore` covers `infra/azure/` (state, variables, plans); commit `.terraform.lock.hcl`
-- [ ] `versions.tf`, `variables.tf`, `outputs.tf`: pinned `azurerm` provider, region `southeastasia`, one tag on every resource
-- [ ] One resource group for this project only
-- [ ] `storage.tf`: private Blob container, HTTPS only, no account keys
-- [ ] `search.tf`: search service on Basic, 1 replica, 1 partition, managed identity, key sign-in off
-- [ ] `models.tf`: Foundry resource with `gpt-5.6-luna` and `text-embedding-3-small`, plus a guardrail with Prompt Shields set to block
-- [ ] `safety.tf`: Azure Language, and Content Safety only if the model's guardrail does not see the questions
-- [ ] `access.tf`: least-privilege roles for the search service, the Function and the developer
-- [ ] `monitoring.tf`: Application Insights and a log workspace with a daily size limit, search service logs, logs kept for a short time, budget alert at $10 a month (only when an email address is set in `terraform.tfvars`)
-- [ ] `terraform fmt -check`, `validate` and `plan` are clean; plan reviewed together
-- [ ] `terraform apply`; one test call to each model works
+- [x] `.gitignore` covers `infra/azure/` (state, variables, plans); commit `.terraform.lock.hcl`
+- [x] `versions.tf`, `variables.tf`, `outputs.tf`: pinned `azurerm` provider, region `southeastasia`, one tag on every resource
+- [x] `main.tf`: one resource group for this project only
+- [x] `storage.tf`: private Blob container, HTTPS only, no account keys
+- [x] `search.tf`: search service on Basic, 1 replica, 1 partition, managed identity, key sign-in off
+- [x] `models.tf`: Foundry resource with `gpt-5.6-luna` and `text-embedding-3-small`; key sign-in off
+- [x] `safety.tf`: a guardrail on the answer model with Prompt Shields set to block. Read back from Azure: it shows the filters we listed and none from the base policy
+- [x] Language comes with the Foundry resource, no separate one needed
+- [x] `access.tf`: least-privilege roles for the search service, the Function and the developer
+- [x] `monitoring.tf`: Application Insights and a log workspace with a daily size limit, search service logs, logs kept for a short time, budget alert at 10 a month for this resource group, sent to the subscription's owners (so no email address in our files)
+- [x] `terraform fmt -check`, `validate` and `plan` are clean; plan reviewed together
+- [x] `terraform apply`; one test call to each model works
 
 **Done when:** a second `terraform plan` shows no changes, and `destroy` followed by `apply` works.
+
+Done on 2026-12-20. Destroying took 2 minutes and creating 11. Called directly, the answer model blocked
+one jailbreak question and one attack hidden in a document. That is a smoke test, not a score: the
+security samples run in Phase 3. All resources were destroyed again afterwards.
 
 ## Phase 2: Ingestion and retrieval
 
@@ -52,6 +57,7 @@ Ingestion
 - [ ] Look at the chunks by hand: tables (InvoiceNow p.42-43, p.81) are intact, metadata is there, page numbers match the PDF
 
 Retrieval
+- [ ] Check that the guardrail also blocks attacks sent through agentic retrieval; if not, add Content Safety
 - [ ] `SearchFilter` translated to Azure filters (latest only, guides, tax types, dates)
 - [ ] `azure_agentic`: agentic retrieval with the conversation history, filters and `medium` effort; `[ref_id:n]` turned into our `[n]` markers; the activity log saved as `steps`
 - [ ] "Not found in the guides." when there are no citations or the grounding check fails
@@ -59,7 +65,7 @@ Retrieval
 - [ ] Throttling retried; other Azure errors stop with a clear message
 
 Serving
-- [ ] Safety check on the question before anything else: block injection, mask personal data (our own patterns add FIN and UEN)
+- [ ] Safety check on the question before anything else: block injection, mask personal data. Our own UEN pattern runs first, and Azure is asked for named types only: by default it masks "GST" as an organisation and part of a UEN as a phone number
 - [ ] Azure Function with the same request and reply format as `POST /ask`: safety check, cache, pipeline, JSON log without question text
 - [ ] Cosmos DB cache with TTL
 - [ ] Application Insights trace per request (OpenTelemetry): safety check, cache, each activity record, grounding check; no question or answer text

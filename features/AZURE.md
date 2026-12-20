@@ -50,7 +50,7 @@ flowchart LR
 | Answer model | Qwen 3.5 9B, local | Chosen by AWS, not named | **`gpt-5.6-luna`**, chosen by us |
 | Grounding check | LLM call | Guardrails | LLM call |
 | Injection | Own patterns | Guardrails | Prompt Shields |
-| Personal data | Own patterns | Guardrails | Azure Language, plus our own patterns for FIN and UEN |
+| Personal data | Own patterns | Guardrails | Azure Language, plus our own pattern for UEN |
 | API | FastAPI container | Lambda | Azure Functions (Flex Consumption) |
 | Cache | In memory | DynamoDB | Cosmos DB serverless with expiry (TTL) |
 | Logs and metrics | JSON logs, Prometheus | CloudWatch | Azure Monitor (Application Insights) |
@@ -115,9 +115,13 @@ Not settled by the documentation:
 - Whether the Prompt Shields on our model also check questions sent through agentic retrieval. If not, use a
   separate Content Safety resource. The nearest regions that offer it are Japan East, Australia East and
   South India.
-- Whether Azure Language offers personal data detection in Singapore, and whether it finds FIN numbers (only
-  NRIC is documented).
 - Whether page numbers are the PDF's own count, as our citations need.
+
+Settled in Phase 1 (2026-12-20):
+
+- Personal data detection works in Singapore. It found both FIN numbers we tried (F and G) as well as an NRIC.
+- With its default settings it also masks "GST" as an organisation, so we must name the types to look for.
+- Read back from Azure, our guardrail shows only the filters we listed, none from its base policy.
 
 # Cost
 
