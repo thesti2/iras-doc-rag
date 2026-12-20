@@ -8,17 +8,14 @@ The LLM never writes page numbers itself, so it cannot invent them.
 which reuses the source formatting and citation code below.
 """
 
-import re
-
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from iras_doc_rag.answers import NOT_FOUND, citations_from_markers, is_not_found
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.interfaces import RAGPipeline
 from iras_doc_rag.llm import build_chat_model
-from iras_doc_rag.models import Answer, Citation, SearchFilter, SearchHit
+from iras_doc_rag.models import Answer, SearchFilter, SearchHit
 from iras_doc_rag.retrieval.retriever import Retriever
-
-NOT_FOUND = "Not found in the guides."
 
 SYSTEM_PROMPT = f"""You answer questions about Singapore tax using ONLY the numbered \
 sources from IRAS e-Tax Guides provided by the user.
@@ -38,39 +35,6 @@ def format_sources(hits: list[SearchHit]) -> str:
         header = f"[{i}] {c.title}" + (f" | {section}" if section else "") + f" | p. {c.page_start}"
         blocks.append(f"{header}\n{c.text}")
     return "\n\n".join(blocks)
-
-
-def citations_from_markers(text: str, hits: list[SearchHit]) -> list[Citation]:
-    """Turn [n] markers in the answer into citations, in order of first use."""
-    used: list[int] = []
-    for match in re.finditer(r"\[(\d+(?:\s*,\s*\d+)*)\]", text):
-        for n in match.group(1).split(","):
-            idx = int(n) - 1
-            if 0 <= idx < len(hits) and idx not in used:
-                used.append(idx)
-    return [
-        Citation(
-            source_id=hits[i].chunk.source_id,
-            title=hits[i].chunk.title,
-            page_start=hits[i].chunk.page_start,
-            page_end=hits[i].chunk.page_end,
-            section=" > ".join(hits[i].chunk.section_path),
-            marker=i + 1,
-            edition=hits[i].chunk.edition,
-            is_latest=hits[i].chunk.is_latest,
-        )
-        for i in used
-    ]
-
-
-def is_not_found(text: str) -> bool:
-    """True when the answer is a refusal, i.e. it starts with the "not found" reply.
-
-    Only the start counts: a model may also mention the phrase inside a partial answer
-    ("...the threshold is not found in the guides, but the deadline is 1 Apr 2028 [2]"),
-    and that is still an answer with citations.
-    """
-    return text.strip().lower().startswith(NOT_FOUND.rstrip(".").lower())
 
 
 class BaselineRAG:
@@ -97,7 +61,11 @@ class BaselineRAG:
 
 
 def build_rag(cfg: PipelineConfig) -> RAGPipeline:
-    """The pipeline a config asks for: the agent if it has an `agent` block."""
+    """The pipeline a config asks for: AWS, our agent, or a single retrieve-then-answer step."""
+    if cfg.aws:
+        from iras_doc_rag.aws.pipeline import AWSAgenticRAG  # here: boto3 is optional
+
+        return AWSAgenticRAG(cfg)
     if cfg.agent is None:
         return BaselineRAG(cfg)
     from iras_doc_rag.agent.graph import AgentRAG  # here, because it imports this module

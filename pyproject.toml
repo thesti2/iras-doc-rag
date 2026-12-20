@@ -52,6 +52,9 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+aws = [
+    "boto3>=1.43.123",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -20,3 +20,7 @@ output "guardrail_id" {
 output "guardrail_version" {
   value = aws_bedrock_guardrail_version.rag.version
 }
+
+output "ask_url" {
+  value = aws_lambda_function_url.ask.function_url
+}

@@ -10,6 +10,8 @@ TIMEOUT_SECONDS = 3
 
 
 def check_health(cfg: PipelineConfig) -> dict[str, bool]:
+    if cfg.aws:
+        return {"knowledge_base": _knowledge_base_ok()}
     settings = get_settings()
     checks = {"database": _database_ok(settings.database_url)}
     if cfg.reranker.name == "bge":
@@ -21,6 +23,20 @@ def check_health(cfg: PipelineConfig) -> dict[str, bool]:
         key = settings.openai_api_key
         checks["embeddings_key"] = bool(key and key.get_secret_value())
     return checks
+
+
+def _knowledge_base_ok() -> bool:
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    from iras_doc_rag.aws.clients import aws_client, aws_setting
+
+    try:
+        reply = aws_client("bedrock-agent").get_knowledge_base(
+            knowledgeBaseId=aws_setting("aws_knowledge_base_id")
+        )
+    except BotoCoreError, ClientError, RuntimeError:  # RuntimeError: id not set
+        return False
+    return reply["knowledgeBase"]["status"] == "ACTIVE"
 
 
 def _responds(url: str) -> bool:

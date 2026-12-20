@@ -15,17 +15,12 @@ from langgraph.graph.state import CompiledStateGraph
 
 from iras_doc_rag.agent.nodes import AgentNodes
 from iras_doc_rag.agent.state import AgentState
+from iras_doc_rag.answers import DISCLAIMER, citations_from_markers, is_not_found
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.llm import build_chat_model
 from iras_doc_rag.models import Answer, SearchFilter
-from iras_doc_rag.rag import citations_from_markers, is_not_found
 from iras_doc_rag.retrieval.retriever import Retriever
 from iras_doc_rag.sources import load_sources
-
-DISCLAIMER = (
-    "General information from IRAS e-Tax Guides, not tax advice. "
-    "Check the cited guide or ask IRAS before acting on it."
-)
 
 # Longest JSON reply allowed. Without a cap, a small model that gets stuck repeating itself
 # would keep going until the context window is full.

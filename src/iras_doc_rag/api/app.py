@@ -23,15 +23,15 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from iras_doc_rag.api.cache import AnswerCache
+from iras_doc_rag.api.convert import ask_response, search_filter
 from iras_doc_rag.api.health import check_health
 from iras_doc_rag.api.logs import request_id
 from iras_doc_rag.api.metrics import Metrics
 from iras_doc_rag.api.sanitizer import PromptInjection
-from iras_doc_rag.api.schemas import AskRequest, AskResponse, Error, Guide, Health, Source
+from iras_doc_rag.api.schemas import AskRequest, AskResponse, Error, Guide, Health
 from iras_doc_rag.api.service import Busy, EmptyQuestion, QuestionService
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.interfaces import RAGPipeline
-from iras_doc_rag.models import Citation, SearchFilter
 from iras_doc_rag.rag import build_rag
 from iras_doc_rag.settings import get_settings
 from iras_doc_rag.sources import load_sources
@@ -160,7 +160,7 @@ def create_app(cfg: PipelineConfig, rag: RAGPipeline | None = None) -> FastAPI:
         reply = service.ask(
             body.question,
             [t.model_dump() for t in body.history],
-            _search_filter(cfg, body),
+            search_filter(cfg, body),
         )
         answer = reply.answer
         request.state.log_fields = {
@@ -171,17 +171,7 @@ def create_app(cfg: PipelineConfig, rag: RAGPipeline | None = None) -> FastAPI:
             "masked": reply.masked,
             "sources": len(answer.citations),
         }
-        return AskResponse(
-            answer=answer.text,
-            found=answer.found,
-            route=answer.route,
-            grounded=answer.grounded,
-            sources=[_source(c, guides) for c in answer.citations],
-            disclaimer=answer.disclaimer,
-            masked=reply.masked,
-            cached=reply.cached,
-            request_id=request_id.get() or "",
-        )
+        return ask_response(answer, guides, reply.masked, reply.cached, request_id.get())
 
     @app.get("/guides")
     def list_guides() -> list[Guide]:
@@ -204,33 +194,3 @@ def create_app(cfg: PipelineConfig, rag: RAGPipeline | None = None) -> FastAPI:
 def _error(status: int, code: str, message: str) -> JSONResponse:
     body = Error(error=code, message=message, request_id=request_id.get())
     return JSONResponse(body.model_dump(), status_code=status)
-
-
-def _search_filter(cfg: PipelineConfig, body: AskRequest) -> SearchFilter:
-    """The config's filter, replaced field by field by what the request sets."""
-    default, asked = cfg.retriever.filters(), body.filters
-    return SearchFilter(
-        latest_only=default.latest_only and not asked.include_superseded,
-        source_ids=tuple(asked.guides) or default.source_ids,
-        tax_types=tuple(asked.tax_types) or default.tax_types,
-        published_from=(
-            asked.published_from.isoformat() if asked.published_from else default.published_from
-        ),
-        published_to=asked.published_to.isoformat() if asked.published_to else default.published_to,
-    )
-
-
-def _source(citation: Citation, guides: dict) -> Source:
-    guide = guides.get(citation.source_id)
-    return Source(
-        marker=citation.marker,
-        guide=citation.source_id,
-        title=citation.title,
-        edition=citation.edition,
-        is_latest=citation.is_latest,
-        section=citation.section,
-        page_start=citation.page_start,
-        page_end=citation.page_end,
-        # #page=N opens the PDF on the cited page in most browsers.
-        url=f"{guide.url}#page={citation.page_start}" if guide else None,
-    )

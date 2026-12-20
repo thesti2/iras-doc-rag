@@ -1,0 +1,22 @@
+# The same RAG flow built from AWS services: Bedrock parses, indexes, plans the searches and
+# answers. Setup: infra/aws/ (Terraform). Compare with agent_rerank_fused.
+name: aws_agentic
+
+sources: data/sources.yaml
+
+aws:
+  max_iterations: 5     # rounds of planning and searching per question
+
+retriever:              # only top_k and the metadata filters apply here
+  top_k: 5              # results per search
+  latest_only: true
+
+eval:                   # same golden set and judge as every other config
+  k: 5
+  judge:
+    provider: ollama
+    model: gemma4:e4b
+    temperature: 0
+    reasoning_effort: none
+    num_ctx: 16384
+    max_tokens: 4096

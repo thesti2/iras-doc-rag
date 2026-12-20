@@ -152,9 +152,14 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     if args.command == "ingest":
-        from iras_doc_rag.ingest.indexer import ingest
+        if cfg.aws:
+            from iras_doc_rag.aws.ingest import ingest_aws
 
-        ingest(cfg)
+            ingest_aws(cfg)
+        else:
+            from iras_doc_rag.ingest.indexer import ingest
+
+            ingest(cfg)
     elif args.command == "ask":
         from iras_doc_rag.rag import build_rag
 
@@ -162,6 +167,8 @@ def main(argv: list[str] | None = None) -> None:
         if args.steps and answer.steps:
             print("\n".join(answer.steps) + "\n")
         print(answer.text)
+        if answer.grounded is False:
+            print("\nNote: not every part of this answer could be confirmed in the guides.")
         if answer.citations:
             print("\nSources:")
             for c in answer.citations:

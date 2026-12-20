@@ -232,3 +232,4 @@ data/*
 *.tfstate.*
 *.tfvars
 *.tfplan
+infra/aws/build/

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from iras_doc_rag.models import SearchFilter
 from iras_doc_rag.settings import ROOT_DIR
@@ -91,23 +91,42 @@ class AgentConfig(BaseModel):
     max_sources: int = 8  # chunks shown to the answer model, relevant ones first
 
 
+class AWSConfig(BaseModel):
+    """Answer with Amazon Bedrock instead of our own components (aws/pipeline.py)."""
+
+    max_iterations: int = 5  # rounds of planning and searching per question
+
+
+# Blocks our own pipeline needs. With an `aws` block, AWS does this work instead.
+LOCAL_BLOCKS = ("parser", "chunker", "embedder", "store", "llm")
+
+
 class PipelineConfig(BaseModel):
     name: str  # names the eval results folder and LangSmith experiments
     # Stored chunks to use. Defaults to `name`; set it to reuse another config's index
     # when only retrieval settings differ (same parser, chunker and contextualizer).
     index_name: str | None = None
     sources: str = "data/sources.yaml"
-    parser: ComponentConfig
-    chunker: ComponentConfig
+    parser: ComponentConfig | None = None
+    chunker: ComponentConfig | None = None
     contextualizer: ComponentConfig = ComponentConfig(name="none")
-    embedder: ComponentConfig
-    store: ComponentConfig
+    embedder: ComponentConfig | None = None
+    store: ComponentConfig | None = None
     retriever: RetrieverConfig = RetrieverConfig()
     reranker: ComponentConfig = ComponentConfig(name="none")
-    llm: LLMConfig
+    llm: LLMConfig | None = None
     # Present = answer with the LangGraph agent; absent = one retrieve-then-answer step.
     agent: AgentConfig | None = None
+    # Present = AWS parses, indexes, searches and answers; the local blocks are not used.
+    aws: AWSConfig | None = None
     eval: EvalConfig
+
+    @model_validator(mode="after")
+    def _local_blocks_present(self) -> PipelineConfig:
+        missing = [name for name in LOCAL_BLOCKS if getattr(self, name) is None]
+        if self.aws is None and missing:
+            raise ValueError(f"config '{self.name}' is missing: {', '.join(missing)}")
+        return self
 
     @property
     def index(self) -> str:

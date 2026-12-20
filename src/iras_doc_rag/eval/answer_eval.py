@@ -246,7 +246,11 @@ def run_answer_eval(cfg: PipelineConfig, with_ragas: bool = True) -> dict:
         data=dataset,
         evaluators=[citation_evaluator, source_evaluator, scope_evaluator],
         experiment_prefix=cfg.name,
-        metadata={"config": cfg.model_dump(), "llm": cfg.llm.model, "judge": cfg.eval.judge.model},
+        metadata={
+            "config": cfg.model_dump(),
+            "llm": cfg.llm.model if cfg.llm else "chosen by AWS",
+            "judge": cfg.eval.judge.model,
+        },
         max_concurrency=cfg.eval.concurrency,
     )
     rows = list(answered)

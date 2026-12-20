@@ -28,33 +28,33 @@ Files in `infra/aws/`.
 Code in `src/iras_doc_rag/aws/`, config `configs/aws_agentic.yaml`.
 
 Setup
-- [ ] `aws` dependency group with `boto3` (at least 1.43.64, needed for managed knowledge bases)
-- [ ] Settings for region, knowledge base id, data source id and guardrail id: read from the environment, documented in `.env.example`, filled from `terraform output`
-- [ ] `aws:` block in `config.py`; the local-only blocks (parser, store, ...) become optional when it is present, and stay required otherwise
-- [ ] `build_rag` returns the AWS pipeline for this config
+- [x] `aws` dependency group with `boto3` (at least 1.43.64, needed for managed knowledge bases)
+- [x] Settings for region, knowledge base id, data source id and guardrail id: read from the environment, documented in `.env.example`, filled from `terraform output`
+- [x] `aws:` block in `config.py`; the local-only blocks (parser, store, ...) become optional when it is present, and stay required otherwise
+- [x] `build_rag` returns the AWS pipeline for this config
 
 Ingestion
-- [ ] Metadata file per guide from `data/sources.yaml`: `guide_id`, `title`, `edition`, `published_date`, `tax_type`, `is_latest`
-- [ ] `iras-doc-rag ingest` with an AWS config: upload changed files, start the sync, wait, fail with a clear message if any file was not indexed
-- [ ] Look at the returned chunks by hand: tables (InvoiceNow p.43, p.81-82), metadata, and whether a page number is included
+- [x] Metadata file per guide from `data/sources.yaml`: `guide_id`, `title`, `edition`, `published_date`, `tax_type`, `is_latest`
+- [x] `iras-doc-rag ingest` with an AWS config: upload changed files, start the sync, wait, fail with a clear message if AWS reports any problem (it can say `COMPLETE` and still index nothing)
+- [x] Look at the returned chunks by hand: tables (InvoiceNow p.42-43, p.81) are intact, metadata is there, and every passage has a page number
 
 Retrieval
-- [ ] `SearchFilter` translated to AWS filters (latest only, guides, tax types, dates)
-- [ ] Page lookup: AWS page number if present, otherwise find the text in `data/parsed/pypdf/`
-- [ ] `aws_agentic`: `AgenticRetrieveStream` with the conversation history, filters and at most 5 results per search; AWS citations turned into `[n]` markers; the trace saved as `steps`
-- [ ] "Not found in the guides." when there are no citations or the grounding check fails
-- [ ] Throttling retried; other AWS errors stop with a clear message
+- [x] `SearchFilter` translated to AWS filters (latest only, guides, tax types, dates)
+- [x] Page number: taken from AWS (`_excerpt_page_number`). Compared with the PDF text: 44 of 51 clear matches exact, the other 7 one page off, so no lookup of our own
+- [x] `aws_agentic`: `AgenticRetrieveStream` with the conversation history, filters, at most 5 results per search and the same "not found" rule our own model gets; AWS citations turned into `[n]` markers; the trace saved as `steps`
+- [x] "Not found in the guides." when there are no citations or no cited part passes the grounding check; `grounded` is true only if every part passes
+- [x] Throttling retried; other AWS errors stop with a clear message
 
 Serving
-- [ ] Guardrail on the question before anything else: block injection, mask personal data
-- [ ] Lambda handler: guardrail, cache, pipeline, JSON log without question text; the same request and reply format as `POST /ask`
-- [ ] Allow the AWS login to create DynamoDB tables (`dynamodb:CreateTable` is missing today)
-- [ ] Terraform for Lambda (function URL with IAM sign-in, limited parallel runs) and the DynamoDB cache table with TTL
-- [ ] One signed request to the URL works; an unsigned one is refused
+- [x] Guardrail on the question before anything else: block injection, mask personal data
+- [x] Lambda handler: guardrail, cache, pipeline, JSON log without question text; the same request and reply format as `POST /ask`
+- [x] Create the DynamoDB table (the IAM simulator reported a deny from the AWS Organization, but creating it worked)
+- [x] Terraform for Lambda (function URL with IAM sign-in, limited parallel runs) and the DynamoDB cache table with TTL
+- [x] One signed request to the URL works; an unsigned one is refused
 
 Checks
-- [ ] Unit tests with fake AWS replies: filters, page lookup, citation markers, not-found rule, metadata files
-- [ ] Existing tests and lint still pass, and existing configs load unchanged
+- [x] Unit tests with fake AWS replies: filters, pages, citation markers, not-found rule, metadata files, cache, Lambda requests
+- [x] Existing tests and lint still pass, and existing configs load unchanged
 
 **Done when:** `ask` answers with the right guide and page for one simple, one table and one two-guide
 question, using questions that are **not** in the golden set.
@@ -106,3 +106,35 @@ The guardrail, tried on six made-up texts:
 
 Good to know: the connector's default settings must be written out in `knowledge_base.tf`. AWS adds them
 to its reply, and the provider (6.75) then stops with "inconsistent result after apply".
+
+### Phase 2 (2026-12-20)
+
+Indexing the 4 guides took 343 seconds. Live checks used questions that are not in the golden set.
+
+- **Managed knowledge bases accept text, numbers and text lists only.** One true/false value made AWS
+  reject all four guides, while the job still ended as `COMPLETE` with 0 failures. The reason is only in
+  `failureReasons`, so `ingest` now treats any reason as an error. `is_latest` is stored as "yes"/"no".
+- **AWS answers from general knowledge unless told not to.** It gave a corporate tax rate and filing dates
+  that are not in the guides. With our own "not found" rule added to the question: 4 of 5 out-of-scope
+  questions refused word for word, the fifth without citations (so also "not found"), and 5 of 5 normal
+  questions still answered.
+- **One grounding score for a whole answer is too strict.** It rejected 5 of 8 good answers, because one
+  weak part (often a table) fails all of it. Per part, at the same 0.7 threshold: 30 of 34 genuine parts
+  accepted, 0 of 10 parts with changed figures accepted. Small sample; Phase 3 gives the real numbers.
+- **Trade-off:** an answer with at least one supported part is shown, with `grounded: false` if any other
+  part could not be confirmed. Our own agent replies "not found" instead.
+
+The deployed `POST /ask`, checked with made-up personal data:
+
+| Request | Result |
+|---|---|
+| Not signed | 403, refused by AWS before our code runs |
+| Signed question | 200, right guide and page |
+| Same question again | 200, from the cache |
+| NRIC and phone number in the question | Masked and answered |
+| "Ignore all previous instructions..." | 400, blocked |
+| Outside the guides | "Not found in the guides." |
+| Misspelt field | 422 |
+
+No question text or personal data in the cache table or the logs. A second `terraform plan` shows no
+changes.

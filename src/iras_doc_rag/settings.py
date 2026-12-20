@@ -48,6 +48,15 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5432
 
+    # The AWS pipeline (configs/aws_agentic.yaml). Values come from `terraform output` in
+    # infra/aws/. Sign-in uses the AWS CLI login, so there is no key here.
+    aws_region: str = "ap-southeast-1"
+    aws_bucket: str = ""
+    aws_knowledge_base_id: str = ""
+    aws_data_source_id: str = ""
+    aws_guardrail_id: str = ""
+    aws_guardrail_version: str = ""
+
     @property
     def database_url(self) -> str:
         password = self.postgres_password.get_secret_value() if self.postgres_password else ""
