@@ -1,0 +1,105 @@
+# AZURE PLAN
+
+Tasks for the Azure RAG flow described in [`AZURE.md`](AZURE.md). Tick a task only when it is built **and**
+checked. Stop after each phase for review. Each phase is one branch and one commit, made when asked.
+
+`terraform apply`, uploading files and running evals cost money or change the Azure account, so they need
+a go-ahead each time they are first used.
+
+**The search service costs about $2.40 a day, also when idle.** Run `terraform destroy` at the end of each
+working session unless we agree to keep it.
+
+## Phase 1: Infrastructure with Terraform
+
+Files in `infra/azure/`.
+
+Checks before building (a blocked model stopped one AWS test, so this comes first)
+- [x] The account may use the models in Singapore: limits for `gpt-5.6-luna` and `text-embedding-3-small` are above zero
+- [x] The sign-in may create resources and assign roles
+- [x] Agentic retrieval (`medium`), Content Understanding and Functions Flex Consumption are offered in Singapore
+- [ ] Personal data detection works in Singapore, or pick the nearest region
+
+Build
+- [ ] `.gitignore` covers `infra/azure/` (state, variables, plans); commit `.terraform.lock.hcl`
+- [ ] `versions.tf`, `variables.tf`, `outputs.tf`: pinned `azurerm` provider, region `southeastasia`, one tag on every resource
+- [ ] One resource group for this project only
+- [ ] `storage.tf`: private Blob container, HTTPS only, no account keys
+- [ ] `search.tf`: search service on Basic, 1 replica, 1 partition, managed identity, key sign-in off
+- [ ] `models.tf`: Foundry resource with `gpt-5.6-luna` and `text-embedding-3-small`, plus a guardrail with Prompt Shields set to block
+- [ ] `safety.tf`: Azure Language, and Content Safety only if the model's guardrail does not see the questions
+- [ ] `access.tf`: least-privilege roles for the search service, the Function and the developer
+- [ ] `monitoring.tf`: Application Insights and a log workspace with a daily size limit, search service logs, logs kept for a short time, budget alert at $10 a month (only when an email address is set in `terraform.tfvars`)
+- [ ] `terraform fmt -check`, `validate` and `plan` are clean; plan reviewed together
+- [ ] `terraform apply`; one test call to each model works
+
+**Done when:** a second `terraform plan` shows no changes, and `destroy` followed by `apply` works.
+
+## Phase 2: Ingestion and retrieval
+
+Code in `src/iras_doc_rag/azure/`, config `configs/azure_agentic.yaml`.
+
+Setup
+- [ ] `azure` dependency group (`azure-search-documents` with stable API `2026-10-01`, `azure-identity`, `azure-storage-blob`)
+- [ ] Settings for endpoints and names: read from the environment, documented in `.env.example`, filled from `terraform output`
+- [ ] `azure:` block in `config.py`, next to `aws:`; only one of the two may be set, and existing configs load unchanged
+- [ ] `build_rag` returns the Azure pipeline for this config
+
+Ingestion
+- [ ] Upload each guide with its metadata from `data/sources.yaml`: `guide_id`, `title`, `edition`, `published_date`, `tax_type`, `is_latest`
+- [ ] Create the index (text, vector, page, section, metadata; semantic configuration and vectorizer), the skillset, the indexer, the knowledge source and the knowledge base. Running it twice changes nothing
+- [ ] `iras-doc-rag ingest` with an Azure config: upload changed files, run the indexer, wait, and fail with a clear message on any error **or warning**
+- [ ] Check the number of chunks per guide (the AWS job once reported success with nothing indexed)
+- [ ] Look at the chunks by hand: tables (InvoiceNow p.42-43, p.81) are intact, metadata is there, page numbers match the PDF
+
+Retrieval
+- [ ] `SearchFilter` translated to Azure filters (latest only, guides, tax types, dates)
+- [ ] `azure_agentic`: agentic retrieval with the conversation history, filters and `medium` effort; `[ref_id:n]` turned into our `[n]` markers; the activity log saved as `steps`
+- [ ] "Not found in the guides." when there are no citations or the grounding check fails
+- [ ] Grounding check with the same prompt as our own agent
+- [ ] Throttling retried; other Azure errors stop with a clear message
+
+Serving
+- [ ] Safety check on the question before anything else: block injection, mask personal data (our own patterns add FIN and UEN)
+- [ ] Azure Function with the same request and reply format as `POST /ask`: safety check, cache, pipeline, JSON log without question text
+- [ ] Cosmos DB cache with TTL
+- [ ] Application Insights trace per request (OpenTelemetry): safety check, cache, each activity record, grounding check; no question or answer text
+- [ ] A signed-in request works; an anonymous one is refused
+
+Checks
+- [ ] Unit tests with fake Azure replies: filters, pages, citation markers, not-found rule, metadata, cache, Function requests
+- [ ] Existing tests and lint still pass
+- [ ] Shared code with the AWS flow is reused, not copied (cache key, request format, not-found rule)
+
+**Done when:** `ask` answers with the right guide and page for one simple, one table and one two-guide
+question, using questions that are **not** in the golden set.
+
+## Phase 3: Evals
+
+Golden set unchanged (14 questions), same judge, same scoring code.
+
+- [ ] Save usage per question: model tokens, retrieval tokens, searches, text shown to the LLM
+- [ ] Answer eval for `azure_agentic`, as a LangSmith experiment
+- [ ] Security samples against Prompt Shields and Azure Language (custom: 21 of 23 masked, 14 of 16 blocked, 0 of 41 normal texts changed)
+- [ ] Student Pass question by hand
+- [ ] Read every answer that lost points: real mistake, different wording, or a limit of our scoring?
+- [ ] Check results files for subscription ids and resource names before committing
+- [ ] Compare the estimated cost with the Azure bill
+- [ ] *Optional:* the 20 extra questions used when tuning AWS, as a second opinion
+
+**Done when:** the saved results are complete and each gap to the custom flow has an explanation.
+
+## Phase 4: README and cost comparison
+
+- [ ] Add `azure_agentic` to `STEPS` in `eval/ablation.py`; rebuild `ablation.md`
+- [ ] README: Azure diagram, approach, how to run and how to remove it
+- [ ] README: one table with custom, AWS and Azure side by side
+- [ ] README: monthly cost at 1,000, 10,000 and 100,000 questions for all three, with all assumptions listed
+- [ ] README: lessons learned, and when to choose which
+- [ ] Final check for private information, since the repo is public
+- [ ] Destroy the Azure resources, unless we agree to keep them
+
+**Done when:** every number in the README can be traced to a saved result or a listed price.
+
+## Results
+
+Filled in after each phase.

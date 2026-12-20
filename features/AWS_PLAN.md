@@ -83,7 +83,7 @@ Golden set unchanged (14 questions), same judge, same scoring code.
 - [x] README: monthly cost at 1,000, 10,000 and 100,000 questions, AWS and custom, from measured usage and with all assumptions listed
 - [x] README: lessons learned, and when to choose AWS or the custom flow
 - [x] Final check for private information, since the repo is public
-- [ ] Decide whether to keep or destroy the AWS resources
+- [x] Decide whether to keep or destroy the AWS resources: destroyed on 2026-12-20 (all 20, nothing left in the account). The saved results stay; `terraform apply` and `ingest` bring the flow back, with new ids for `.env`
 
 **Done when:** every number in the README can be traced to a saved result or a listed price.
 
