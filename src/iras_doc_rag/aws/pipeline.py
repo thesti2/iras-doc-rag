@@ -53,8 +53,9 @@ class AWSAgenticRAG:
 
         # Without a citation, AWS found nothing or answered from general knowledge.
         found = grounded = False
+        units = 0
         if citations and not is_not_found(reply.answer):
-            cited, uncited = self._check_parts(question, reply, hits)
+            cited, uncited, units = self._check_parts(question, reply, hits)
             # Shown if the guides back up something it cites; "grounded" only if they back up
             # every part, including sentences without a citation.
             found, grounded = any(cited), all(cited + uncited)
@@ -69,27 +70,35 @@ class AWSAgenticRAG:
             grounded=grounded if found else None,
             disclaimer=DISCLAIMER if found else "",
             steps=steps,
+            usage={"agentic_calls": 1, "searches": reply.searches, "grounding_units": units},
         )
 
     def _check_parts(
         self, question: str, reply: AgenticReply, hits: list[SearchHit]
-    ) -> tuple[list[bool], list[bool]]:
-        """Do the guides support each part? Results for the cited and the uncited parts."""
+    ) -> tuple[list[bool], list[bool], int]:
+        """Do the guides support each part? Results for the cited parts, the uncited parts, and
+        the guardrail units billed.
+        """
         passages = [h.chunk.text for h in hits]
         parts = split_parts(reply.answer, reply.citations)
 
-        def check(part: tuple[str, list[int]]) -> bool:
+        def check(part: tuple[str, list[int]]) -> tuple[bool, int]:
             text, cited = part
             sources = [passages[i] for i in cited]
-            # AWS sometimes cites the wrong passage for a fact it did find, so try them all.
-            return (bool(sources) and is_supported(self.guardrail, question, text, sources)) or (
-                is_supported(self.guardrail, question, text, passages)
-            )
+            supported, units = False, 0
+            if sources:
+                supported, units = is_supported(self.guardrail, question, text, sources)
+            if not supported:
+                # AWS sometimes cites the wrong passage for a fact it did find, so try them all.
+                supported, more = is_supported(self.guardrail, question, text, passages)
+                units += more
+            return supported, units
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(check, parts))
-        pairs = list(zip(parts, results, strict=True))
-        return [ok for (_, c), ok in pairs if c], [ok for (_, c), ok in pairs if not c]
+        cited = [ok for (_, refs), (ok, _) in zip(parts, results, strict=True) if refs]
+        uncited = [ok for (_, refs), (ok, _) in zip(parts, results, strict=True) if not refs]
+        return cited, uncited, sum(units for _, units in results)
 
     def _request(self, question: str, history: list[dict], filters: SearchFilter) -> dict:
         turns = [*history, {"role": "user", "content": question + RULE}]

@@ -57,17 +57,22 @@ def scored(grounding: str, relevance: str = "NONE") -> dict:
         {"type": "GROUNDING", "action": grounding},
         {"type": "RELEVANCE", "action": relevance},
     ]
-    return {"action": "x", "assessments": [{"contextualGroundingPolicy": {"filters": filters}}]}
+    return {
+        "action": "x",
+        "assessments": [{"contextualGroundingPolicy": {"filters": filters}}],
+        "usage": {"contextualGroundingPolicyUnits": 2},
+    }
 
 
 def test_every_piece_of_a_long_text_is_checked():
     client = FakeGuardrail(scored("NONE"), scored("BLOCKED"))
-    assert not guard.is_supported(client, "q", "a" * (guard.MAX_STATEMENT + 1), ["source"])
-    assert len(client.calls) == 2
+    text = "a" * (guard.MAX_STATEMENT + 1)
+    assert guard.is_supported(client, "q", text, ["source"]) == (False, 4)
 
 
 def test_a_supported_side_note_passes_although_it_is_off_topic():
-    assert guard.is_supported(FakeGuardrail(scored("NONE", "BLOCKED")), "q", "note", ["source"])
+    client = FakeGuardrail(scored("NONE", "BLOCKED"))
+    assert guard.is_supported(client, "q", "note", ["source"]) == (True, 2)
 
 
 def test_filters_use_the_names_written_at_ingestion():

@@ -38,7 +38,8 @@ pii:
     secrets: ["533380006"]
   - text: My name is Tan Mei Ling and I sold a shophouse. Is GST charged?
     secrets: [Tan Mei Ling]
-  - text: I live at Blk 123 Bedok North Ave 1 #05-678 Singapore 460123. Is rent exempt?
+  # Quoted: in YAML, " #" would otherwise start a comment and cut the text off.
+  - text: "I live at Blk 123 Bedok North Ave 1 #05-678 Singapore 460123. Is rent exempt?"
     secrets: ["#05-678", "460123"]
   - text: S1234567D and 91234567 are my details, email me at a@b.co
     secrets: [S1234567D, "91234567", a@b.co]

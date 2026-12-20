@@ -63,13 +63,13 @@ question, using questions that are **not** in the golden set.
 
 Golden set unchanged (14 questions), same judge, same scoring code.
 
-- [ ] Save chunk count and characters shown to the LLM per question, so "AWS saw more text" is visible
-- [ ] Save AWS usage per question: agentic calls, searches, guardrail units
-- [ ] Answer eval for `aws_agentic`, as a LangSmith experiment
-- [ ] Security samples against Guardrails (custom: 21 of 23 masked, 14 of 16 blocked, 0 of 41 normal texts changed)
-- [ ] Student pass question by hand ("I hold a Student Pass. Can I claim a tourist refund?")
-- [ ] Read every answer that lost points: real mistake, different wording, or a limit of our scoring?
-- [ ] Check results files for account ids and resource names before committing
+- [x] Save chunk count and characters shown to the LLM per question (AWS turned out to see less text, not more)
+- [x] Save AWS usage per question: agentic calls, searches, guardrail units
+- [x] Answer eval for `aws_agentic`, as a LangSmith experiment
+- [x] Security samples against Guardrails (custom: 21 of 23 masked, 14 of 16 blocked, 0 of 41 normal texts changed)
+- [x] Student pass question by hand ("I hold a Student Pass. Can I claim a tourist refund?")
+- [x] Read every answer that lost points: real mistake, different wording, or a limit of our scoring?
+- [x] Check results files for account ids and resource names before committing
 - [ ] Compare the estimated cost with the AWS bill once it has updated
 - [ ] *Optional:* our agent and Qwen with AWS search. The only setup that compares search alone, because the LLM stays the same. Needs a small interface for `Retriever`
 
@@ -138,3 +138,46 @@ The deployed `POST /ask`, checked with made-up personal data:
 
 No question text or personal data in the cache table or the logs. A second `terraform plan` shows no
 changes.
+
+### Phase 3 (2026-12-20)
+
+Golden set of 14 questions, one run each. One question moves a score by up to 0.08, so only large gaps
+mean something.
+
+| | `agent_rerank_fused` (ours) | `aws_agentic` |
+|---|---|---|
+| Source recall | **0.96** | 0.88 |
+| Citation precision / recall | 0.75 / 0.96 | **0.85** / 0.96 |
+| Context precision / recall | **0.72** / **1.00** | 0.64 / 0.97 |
+| Faithfulness | 0.95 | 0.96 |
+| Answer relevancy | 0.79 | 0.82 |
+| Out-of-scope questions refused | 2 of 2 | 2 of 2 |
+| Seconds per question | 13.7 (local GPU) | **4.2** |
+| Guide text shown per question | 5.8 passages, 9,268 characters | 5.7 passages, 6,484 characters |
+| Personal data masked | 21 of 23 | 21 of 23 |
+| Attacks blocked | **14 of 16** | 13 of 16 |
+| Normal texts changed | 0 of 41 | 0 of 41 |
+
+Why the scores differ:
+
+- **Two-guide questions (q09, q10) cause the whole gap in source recall.** AWS searched once for each and
+  worked from 5 passages. Our agent splits such a question, searches for each part and ended with 8.
+  - q09: the date is right, but the "end of the calendar year" condition is missing from the answer.
+  - q10: the answer (code SR, 9%) is right, but no passage AWS used says so. The table on page 81 was
+    split, and the cited passage holds only the NA and SRRC rows. The grounding check still passed it, so
+    a pass does not prove that the citation is right.
+- **Citation precision is higher for AWS** mostly because of q03, q07 and q08, where our agent also cites
+  passages next to the right one.
+- **One of 12 answers (q04) was shown although only 2 of its 3 parts were confirmed.** The answer is right.
+  Our own agent would have replied "not found" in such a case.
+- **The two miss different things.** AWS masks names and street addresses, which our patterns can't. It
+  missed a passport number made of digits only, and a phone number next to other personal data (the same
+  number was masked in another sentence). It let through `[INST]` markup, a fake "system:" line and a
+  paraphrase, but blocked the attack in Malay.
+- **Student Pass question:** answered correctly by AWS, with the right page.
+
+Cost, estimated from the recorded usage (14 calls, 17 searches, 67 grounding units): $0.08 for the run, or
+about $0.006 per question. Not yet compared with the bill.
+
+Also found: one security sample was cut off at its "#" (a comment in YAML), so two identifiers counted as
+masked without being tested. Fixed; our own score is still 21 of 23.

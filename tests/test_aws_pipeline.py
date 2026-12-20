@@ -38,7 +38,7 @@ def bedrock(monkeypatch):
         return state.reply
 
     def check(_client, _question, statement, _sources):
-        return statement in state.supported
+        return statement in state.supported, 3
 
     monkeypatch.setattr(pipeline, "aws_client", lambda name: name)
     monkeypatch.setattr(pipeline, "aws_setting", lambda name: name)
@@ -105,10 +105,13 @@ def test_a_partly_supported_answer_is_shown_but_not_marked_grounded(rag, bedrock
 
 def test_a_fact_found_in_a_passage_aws_did_not_cite_still_counts(rag, monkeypatch):
     def only_in_first_passage(_client, _question, _statement, sources):
-        return "other" in sources
+        return "other" in sources, 3
 
     monkeypatch.setattr(pipeline, "is_supported", only_in_first_passage)
-    assert rag.answer("Minimum age?").grounded
+    answer = rag.answer("Minimum age?")
+    assert answer.grounded
+    # Two checks: the cited passage, then all of them.
+    assert answer.usage == {"agentic_calls": 1, "searches": 2, "grounding_units": 6}
 
 
 def test_a_passage_without_a_page_points_to_the_start(bedrock):

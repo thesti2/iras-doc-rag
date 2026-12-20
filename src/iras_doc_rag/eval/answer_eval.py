@@ -30,7 +30,7 @@ import asyncio
 import hashlib
 import json
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from statistics import mean
 
@@ -237,6 +237,7 @@ def run_answer_eval(cfg: PipelineConfig, with_ragas: bool = True) -> dict:
             "route": answer.route,
             "grounded": answer.grounded,
             "steps": answer.steps,
+            "usage": answer.usage,
             "seconds": round(seconds, 1),
         }
 
@@ -284,6 +285,10 @@ def _save_local(cfg: PipelineConfig, experiment: str, rows: list) -> dict:
                 "route": outputs.get("route"),
                 "grounded": outputs.get("grounded"),
                 "steps": outputs.get("steps"),
+                "usage": outputs.get("usage"),
+                # How much guide text the LLM was shown: more text makes recall easier.
+                "context_chunks": len(outputs.get("contexts") or []),
+                "context_chars": sum(len(c) for c in outputs.get("contexts") or []),
                 "seconds": outputs.get("seconds"),
                 "scores": {r.key: r.score for r in row["evaluation_results"]["results"]},
             }
@@ -303,6 +308,9 @@ def _save_local(cfg: PipelineConfig, experiment: str, rows: list) -> dict:
         "experiment": experiment,
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "seconds_per_question": round(mean(r["seconds"] or 0 for r in per_question), 1),
+        "context_chunks_per_question": round(mean(r["context_chunks"] for r in per_question), 1),
+        "context_chars_per_question": round(mean(r["context_chars"] for r in per_question)),
+        "usage_total": dict(sum((Counter(r["usage"] or {}) for r in per_question), Counter())),
         "overall": averages(per_question),
         "by_type": {
             t: averages([r for r in per_question if r["type"] == t])

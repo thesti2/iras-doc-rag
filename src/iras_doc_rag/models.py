@@ -174,3 +174,4 @@ class Answer:
     grounded: bool | None = None  # grounding check result; None = not checked
     disclaimer: str = ""  # kept apart from `text` so evals judge only the answer itself
     steps: list[str] = field(default_factory=list)  # what the agent did, one line per step
+    usage: dict[str, int] = field(default_factory=dict)  # billed AWS units (aws/pipeline.py)

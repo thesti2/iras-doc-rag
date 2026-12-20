@@ -63,7 +63,8 @@ def main(argv: list[str] | None = None) -> None:
     api = sub.add_parser("eval-api", help="golden questions through a running API")
     api.add_argument("--config", help="the config the API runs (to compare with its results)")
     api.add_argument("--url", default="http://127.0.0.1:8000")
-    sub.add_parser("eval-security", help="PII masking and prompt-injection blocking")
+    sec = sub.add_parser("eval-security", help="PII masking and prompt-injection blocking")
+    sec.add_argument("--config", default=DEFAULT_CONFIG, help="an AWS config tests the guardrail")
 
     ablation = sub.add_parser("ablation", help="one table comparing all setups")
     ablation.add_argument(
@@ -115,11 +116,11 @@ def main(argv: list[str] | None = None) -> None:
         from iras_doc_rag.eval.security_eval import run_security_eval
         from iras_doc_rag.sources import load_sources
 
-        cfg = load_config(DEFAULT_CONFIG)
+        cfg = load_config(args.config)
         known = {s.id for s in load_sources(cfg.path(cfg.sources))}
         items = load_golden_set(cfg.path(cfg.eval.golden_set), known)
         texts = [t for i in items for t in (i.question, *(turn.content for turn in i.history))]
-        print(json.dumps(run_security_eval(texts), indent=2, ensure_ascii=False))
+        print(json.dumps(run_security_eval(texts, cfg), indent=2, ensure_ascii=False))
         return
 
     if args.command == "ablation":

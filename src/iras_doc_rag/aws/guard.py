@@ -43,8 +43,10 @@ def check_question(client: Any, text: str) -> CheckedQuestion:
     return CheckedQuestion(reply["outputs"][0]["text"], masked=sorted(masked))
 
 
-def is_supported(client: Any, question: str, statement: str, sources: list[str]) -> bool:
-    """Do the sources back up this part of an answer?
+def is_supported(
+    client: Any, question: str, statement: str, sources: list[str]
+) -> tuple[bool, int]:
+    """Do the sources back up this part of an answer? Also returns the units billed for it.
 
     Call it per part, not for a whole answer: the guardrail gives one score to all the text it
     gets, so one weak sentence (often a table) would fail a long answer that is right.
@@ -52,10 +54,11 @@ def is_supported(client: Any, question: str, statement: str, sources: list[str])
     source_text = "\n\n".join(sources)[:MAX_SOURCES]
     # Very long text is checked in pieces, so none of it goes unchecked.
     pieces = [statement[i : i + MAX_STATEMENT] for i in range(0, len(statement), MAX_STATEMENT)]
-    return all(_grounded(client, question, piece, source_text) for piece in pieces)
+    results = [_grounded(client, question, piece, source_text) for piece in pieces]
+    return all(ok for ok, _ in results), sum(units for _, units in results)
 
 
-def _grounded(client: Any, question: str, text: str, source_text: str) -> bool:
+def _grounded(client: Any, question: str, text: str, source_text: str) -> tuple[bool, int]:
     reply = _apply(
         client,
         "OUTPUT",
@@ -67,11 +70,12 @@ def _grounded(client: Any, question: str, text: str, source_text: str) -> bool:
     )
     # Only the grounding score counts. AWS also scores relevance to the question, which is near
     # zero for a correct side note such as "a refundable deposit is not subject to GST".
-    return not any(
+    supported = not any(
         f["type"] == "GROUNDING" and f["action"] == "BLOCKED"
         for assessment in reply.get("assessments", [])
         for f in assessment.get("contextualGroundingPolicy", {}).get("filters", [])
     )
+    return supported, reply.get("usage", {}).get("contextualGroundingPolicyUnits", 0)
 
 
 def _apply(client: Any, source: str, content: list[dict]) -> dict:
