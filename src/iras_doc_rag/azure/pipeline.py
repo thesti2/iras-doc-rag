@@ -3,6 +3,9 @@
     agentic call -> citations as [n] -> grounding check -> answer
                           └ none ──────────┴ not grounded ──> "not found"
 
+With `ask_again_without_sources` (configs/azure_fixes.yaml), an answer that cites nothing gets
+one more agentic call before it counts as "not found".
+
 Personal data is handled before this, by the Azure Function, just as the local API does it
 before our own pipeline.
 """
@@ -49,14 +52,17 @@ class AzureAgenticRAG:
         filters: SearchFilter | None = None,
     ) -> Answer:
         request = self._request(question, history or [], filters or self.default_filters)
-        with step("agentic retrieval"):
-            reply = ask_knowledge_base(self.knowledge_base, request)
-            add_activity(reply.activity)
-        hits = to_hits(reply.references, self.guides)
-        text = to_markers(reply.answer, reply.references)
+        hits, text, steps, usage = self._retrieve(request)
         citations = citations_from_markers(text, hits)
-        steps = describe(reply.activity)
-        usage = count_usage(reply.activity)
+        # Azure sometimes writes an answer without citing anything, though the guides have it.
+        # Asked again, it nearly always cites. Refusals are not asked again: they cost a call each
+        # and are mostly right.
+        if self.settings.ask_again_without_sources and not citations and not is_not_found(text):
+            steps.append("no citations: asking again")
+            hits, text, more_steps, more_usage = self._retrieve(request)
+            citations = citations_from_markers(text, hits)
+            steps += more_steps
+            usage = {key: usage.get(key, 0) + more_usage.get(key, 0) for key in usage | more_usage}
 
         # Without a citation, Azure found nothing or answered from general knowledge.
         grounded = None
@@ -80,6 +86,15 @@ class AzureAgenticRAG:
             steps=steps,
             usage=usage,
         )
+
+    def _retrieve(self, request: dict) -> tuple[list[SearchHit], str, list[str], dict[str, int]]:
+        """One agentic call: the chunks, the answer with [n] markers, the steps and the usage."""
+        with step("agentic retrieval"):
+            reply = ask_knowledge_base(self.knowledge_base, request)
+            add_activity(reply.activity)
+        hits = to_hits(reply.references, self.guides)
+        text = to_markers(reply.answer, reply.references)
+        return hits, text, describe(reply.activity), count_usage(reply.activity)
 
     def _request(self, question: str, history: list[dict], filters: SearchFilter) -> dict:
         turns = [*history, {"role": "user", "content": question}]

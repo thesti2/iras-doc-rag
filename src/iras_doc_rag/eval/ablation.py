@@ -37,6 +37,9 @@ STEPS = (
     Step("agent_rerank_fused", "`hybrid_rerank_fused` + agent", "hybrid_rerank_fused"),
     # Not one change but all of them: every part is an AWS service, including the answer model.
     Step("aws_agentic", "everything on AWS (Bedrock)", "agent_rerank_fused"),
+    # The same on Azure (AI Search and Foundry), then with our own fixes for the gaps it showed.
+    Step("azure_agentic", "everything on Azure (AI Search)", "agent_rerank_fused"),
+    Step("azure_fixes", "`azure_agentic` + our fixes", "azure_agentic"),
 )
 
 RETRIEVAL = (("recall@5", "recall@5"), ("mrr", "MRR"), ("ndcg@5", "nDCG@5"))

@@ -1,0 +1,663 @@
+[
+  {
+    "id": "q01",
+    "type": "simple",
+    "question": "What is the minimum age to claim a GST refund under the Tourist Refund Scheme?",
+    "answer": "The minimum age is **16 years old** on the date of purchase. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page_start": 6,
+        "page_end": 7,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1643 tokens",
+      "search: Singapore IRAS Tourist Refund Scheme GST refund minimum age (10 results)",
+      "modelQueryPlanning: 6557 tokens",
+      "agenticReasoning: 19694 tokens",
+      "modelAnswerSynthesis: 7388 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 1,
+      "model_input_tokens": 15141,
+      "model_output_tokens": 447,
+      "retrieval_tokens": 19694,
+      "check_input_tokens": 4209,
+      "check_output_tokens": 78
+    },
+    "context_chunks": 10,
+    "context_chars": 14792,
+    "seconds": 7.4,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.3934666037383266,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q02",
+    "type": "simple",
+    "question": "If I choose a credit card refund at the eTRS kiosk, how long does it take to receive the GST refund?",
+    "answer": "If you choose a credit card refund at the eTRS self-help kiosk, the GST refund will be paid to your specified credit card within 10 days. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page_start": 8,
+        "page_end": 9,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1653 tokens",
+      "search: Singapore eTRS kiosk credit card GST refund how long does it take to receive refund IRAS (9 results)",
+      "modelQueryPlanning: 6089 tokens",
+      "agenticReasoning: 19614 tokens",
+      "modelAnswerSynthesis: 6924 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 1,
+      "model_input_tokens": 14165,
+      "model_output_tokens": 501,
+      "retrieval_tokens": 19614,
+      "check_input_tokens": 3788,
+      "check_output_tokens": 96
+    },
+    "context_chunks": 9,
+    "context_chars": 13005,
+    "seconds": 7.2,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8435704874980324,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q03",
+    "type": "simple",
+    "question": "At what level of taxable supplies does a property owner have to register for GST?",
+    "answer": "A property owner must register for GST when taxable supplies exceed **S$1 million at the end of any calendar year**. Registration is also required if the owner is making taxable supplies and expects taxable supplies to exceed **S$1 million in the next 12 months**. [1]\n\nThe sale of a residential property is an exempt supply, so an unregistered owner does not need to register solely because the sale price exceeds S$1 million. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 11,
+        "page_end": 11,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1657 tokens",
+      "search: Singapore IRAS property owner GST registration threshold taxable supplies property rental e-Tax Guide (36 results)",
+      "modelQueryPlanning: 6952 tokens",
+      "agenticReasoning: 20117 tokens",
+      "modelAnswerSynthesis: 7821 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 1,
+      "model_input_tokens": 15807,
+      "model_output_tokens": 623,
+      "retrieval_tokens": 20117,
+      "check_input_tokens": 4629,
+      "check_output_tokens": 182
+    },
+    "context_chunks": 10,
+    "context_chars": 17100,
+    "seconds": 8.3,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7984924112173689,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q04",
+    "type": "simple",
+    "question": "By when must invoice data be submitted to IRAS under the GST InvoiceNow Requirement?",
+    "answer": "Invoice data must be submitted to IRAS by the earlier of: (a) the date the relevant GST return is filed, or (b) the filing due date of that GST return. The relevant return is the one covering the prescribed accounting period in which the transaction date falls. [4]\n\nFor Peppol invoices under Type 1A, transmission is generally real-time or near real-time when the invoice is successfully transmitted to the customer through InvoiceNow. [4] For solution-extracted data under Types 1B, 2 and 3, submissions must be made regularly\u2014such as weekly or monthly\u2014within the prescribed deadline. [4]\n\nThe mandatory adoption phases are: 1 Nov 2025 for newly incorporated companies registering voluntarily; 1 Apr 2026 for all new voluntary GST registrants; 1 Apr 2028 for new compulsory registrants and existing businesses with total annual supplies \u2264 $200,000; 1 Apr 2029 for existing businesses with total annual supplies \u2264 $1,000,000; 1 Apr 2030 for those with total annual supplies \u2264 $4,000,000; and 1 Apr 2031 for those with total annual supplies > $4,000,000. [20]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 27,
+        "page_end": 28,
+        "section": ""
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 10,
+        "page_end": 11,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1658 tokens",
+      "search: Singapore IRAS GST InvoiceNow Requirement deadline for submitting invoice data (50 results)",
+      "modelQueryPlanning: 7326 tokens",
+      "search: IRAS GST InvoiceNow Requirement due date for submitting invoice data invoice issuance GST return filing date filing due date (49 results)",
+      "agenticReasoning: 38279 tokens",
+      "modelAnswerSynthesis: 13861 tokens",
+      "no citations: asking again",
+      "modelQueryPlanning: 1658 tokens",
+      "search: Singapore IRAS GST InvoiceNow Requirement deadline for submitting invoice data (50 results)",
+      "modelQueryPlanning: 7224 tokens",
+      "search: IRAS GST InvoiceNow due date for submitting invoice data earlier of GST return filing date or filing due date (49 results)",
+      "agenticReasoning: 38123 tokens",
+      "modelAnswerSynthesis: 13686 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 4,
+      "model_input_tokens": 43258,
+      "model_output_tokens": 2155,
+      "retrieval_tokens": 76402,
+      "check_input_tokens": 9627,
+      "check_output_tokens": 388
+    },
+    "context_chunks": 21,
+    "context_chars": 35054,
+    "seconds": 25.1,
+    "scores": {
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6983197306517215,
+      "context_precision": 0.24831649830822108,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q05",
+    "type": "simple",
+    "question": "How many documents can one bulk submission data package contain under InvoiceNow?",
+    "answer": "One bulk submission data package can contain a maximum of **10 documents of the same invoice type**\u2014for example, up to 10 invoices or 10 credit notes\u2014and must not exceed **10 MB** in total data size. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 27,
+        "page_end": 27,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1675 tokens",
+      "search: site:iras.gov.sg InvoiceNow \"bulk submission data package\" number of documents (25 results)",
+      "search: site:iras.gov.sg InvoiceNow \"bulk submission\" \"documents\" data package (33 results)",
+      "modelQueryPlanning: 11450 tokens",
+      "agenticReasoning: 39065 tokens",
+      "modelAnswerSynthesis: 8173 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 2,
+      "model_input_tokens": 20652,
+      "model_output_tokens": 646,
+      "retrieval_tokens": 39065,
+      "check_input_tokens": 4844,
+      "check_output_tokens": 96
+    },
+    "context_chunks": 11,
+    "context_chars": 17168,
+    "seconds": 9.2,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.7006885595060514,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q06",
+    "type": "table",
+    "question": "In the payment schedule for commercial property under development, what percentage is payable on completion of the reinforced concrete framework of the unit?",
+    "answer": "10% is payable upon completion of the reinforced concrete framework of the unit. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 38,
+        "page_end": 38,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1689 tokens",
+      "search: IRAS \"payment schedule\" \"commercial property under development\" \"reinforced concrete framework\" percentage (4 results)",
+      "search: site:iras.gov.sg \"reinforced concrete framework\" \"commercial property\" (1 results)",
+      "search: site:iras.gov.sg \"completion of the reinforced concrete framework\" payment schedule (1 results)",
+      "modelQueryPlanning: 4886 tokens",
+      "agenticReasoning: 58568 tokens",
+      "modelAnswerSynthesis: 4523 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 3,
+      "model_input_tokens": 10617,
+      "model_output_tokens": 481,
+      "retrieval_tokens": 58568,
+      "check_input_tokens": 1672,
+      "check_output_tokens": 67
+    },
+    "context_chunks": 4,
+    "context_chars": 4439,
+    "seconds": 8.7,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.4955385468271271,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q07",
+    "type": "table",
+    "question": "Which GST category code and GST rate are used for zero-rated supplies in InvoiceNow?",
+    "answer": "For zero-rated supplies in Singapore\u2019s GST InvoiceNow reporting, use GST category code **ZR** and GST rate **0%**. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 82,
+        "page_end": 83,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1683 tokens",
+      "search: IRAS e-Tax Guide InvoiceNow GST category code zero-rated supplies GST rate (47 results)",
+      "search: InvoiceNow zero-rated supply GST category code Z GST rate 0% Singapore IRAS (40 results)",
+      "modelQueryPlanning: 11897 tokens",
+      "agenticReasoning: 38959 tokens",
+      "modelAnswerSynthesis: 8837 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 2,
+      "model_input_tokens": 21745,
+      "model_output_tokens": 672,
+      "retrieval_tokens": 38959,
+      "check_input_tokens": 5432,
+      "check_output_tokens": 100
+    },
+    "context_chunks": 12,
+    "context_chars": 18903,
+    "seconds": 8.9,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8536590651114707,
+      "context_precision": 0.8666666666377778,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q08",
+    "type": "table",
+    "question": "Which GST category code is used for imported services and low-value goods accounted for by the GST-registered customer under reverse charge, and at what rate?",
+    "answer": "The GST category code is **SRRC**, used for imported services and low-value goods (LVG) accounted for by the GST-registered customer under reverse charge. The GST rate is **9%**. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 81,
+        "page_end": 82,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1760 tokens",
+      "search: site:iras.gov.sg e-Tax Guide GST category code imported services low-value goods reverse charge rate (30 results)",
+      "search: site:iras.gov.sg \"low-value goods\" \"GST category code\" \"reverse charge\" (34 results)",
+      "search: site:iras.gov.sg \"imported services\" \"GST category code\" reverse charge (36 results)",
+      "modelQueryPlanning: 17838 tokens",
+      "agenticReasoning: 61363 tokens",
+      "modelAnswerSynthesis: 8889 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 3,
+      "model_input_tokens": 27547,
+      "model_output_tokens": 940,
+      "retrieval_tokens": 61363,
+      "check_input_tokens": 5470,
+      "check_output_tokens": 106
+    },
+    "context_chunks": 11,
+    "context_chars": 19666,
+    "seconds": 10.1,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.9100491277973347,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q09",
+    "type": "multi_hop",
+    "question": "A property holding company's taxable supplies will exceed the GST registration threshold, so it must register for GST compulsorily. What is the threshold, and from when do new compulsory GST registrants have to submit invoice data via InvoiceNow?",
+    "answer": "The GST registration threshold is **S$1 million**: registration is required if taxable supplies at the end of any calendar year exceed S$1 million, or if taxable supplies expected in the next 12 months will exceed S$1 million. [1] For new compulsory GST registrants, the GST InvoiceNow Requirement applies from **1 Apr 2028**; those applying for compulsory GST registration on or after that date must begin submitting invoice data to IRAS via InvoiceNow from their effective GST registration date. [2][5]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 11,
+        "page_end": 11,
+        "section": ""
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 10,
+        "page_end": 11,
+        "section": ""
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 12,
+        "page_end": 13,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1688 tokens",
+      "search: Singapore IRAS GST compulsory registration threshold taxable supplies property holding company (36 results)",
+      "search: Singapore IRAS InvoiceNow requirement from when new compulsory GST registrants must submit invoice data (50 results)",
+      "modelQueryPlanning: 11352 tokens",
+      "agenticReasoning: 39280 tokens",
+      "modelAnswerSynthesis: 11860 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 2,
+      "model_input_tokens": 24062,
+      "model_output_tokens": 838,
+      "retrieval_tokens": 39280,
+      "check_input_tokens": 8095,
+      "check_output_tokens": 240
+    },
+    "context_chunks": 19,
+    "context_chars": 30999,
+    "seconds": 19.6,
+    "scores": {
+      "citation_precision": 0.6666666666666666,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.803065671000132,
+      "context_precision": 0.0,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q10",
+    "type": "multi_hop",
+    "question": "Is the sale of a non-residential property subject to GST, and which GST category code and rate would a GST-registered seller use for it when submitting invoice data via InvoiceNow?",
+    "answer": "Yes. In Singapore, the sale of a non-residential property is subject to GST; a GST-registered seller must charge and account for GST on the sale. [5] For InvoiceNow submission, the sale should be classified as a standard-rated supply using GST category code **SR** at **9%**, described as a standard-rated supply of goods or services. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_property_owners_holding_companies",
+        "page_start": 8,
+        "page_end": 9,
+        "section": ""
+      },
+      {
+        "guide": "gst_invoicenow_requirement",
+        "page_start": 81,
+        "page_end": 82,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1753 tokens",
+      "search: IRAS e-Tax Guide GST sale of non-residential property subject to GST standard-rated rate (36 results)",
+      "search: IRAS InvoiceNow GST category code sale of non-residential property GST-registered seller invoice data (47 results)",
+      "search: Singapore InvoiceNow GST category codes standard-rated supply SR GST rate 9% IRAS (47 results)",
+      "modelQueryPlanning: 15064 tokens",
+      "agenticReasoning: 58709 tokens",
+      "modelAnswerSynthesis: 13464 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 3,
+      "model_input_tokens": 29287,
+      "model_output_tokens": 994,
+      "retrieval_tokens": 58709,
+      "check_input_tokens": 9472,
+      "check_output_tokens": 141
+    },
+    "context_chunks": 23,
+    "context_chars": 36192,
+    "seconds": 15.0,
+    "scores": {
+      "citation_precision": 0.5,
+      "citation_recall": 0.5,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8392804604833586,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q11",
+    "type": "pronoun",
+    "question": "How much do I need to spend to qualify for this scheme?",
+    "answer": "You need to spend at least **SGD100, including GST**, to qualify for Singapore\u2019s Tourist Refund Scheme. You may combine up to **3 same-day invoices or receipts** from retailers with the same GST registration number and shop name to meet this minimum. [1]",
+    "found": true,
+    "citations": [
+      {
+        "guide": "gst_tourist_refund_scheme_visitors",
+        "page_start": 7,
+        "page_end": 7,
+        "section": ""
+      }
+    ],
+    "route": "retrieve",
+    "grounded": true,
+    "steps": [
+      "modelQueryPlanning: 1765 tokens",
+      "search: Singapore IRAS Tourist Refund Scheme minimum purchase amount to qualify spending threshold GST e-Tax Guide (16 results)",
+      "modelQueryPlanning: 6547 tokens",
+      "agenticReasoning: 20043 tokens",
+      "modelAnswerSynthesis: 7434 tokens",
+      "grounding check: grounded"
+    ],
+    "usage": {
+      "searches": 1,
+      "model_input_tokens": 15179,
+      "model_output_tokens": 567,
+      "retrieval_tokens": 20043,
+      "check_input_tokens": 4198,
+      "check_output_tokens": 125
+    },
+    "context_chunks": 10,
+    "context_chars": 14327,
+    "seconds": 14.2,
+    "scores": {
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "source_recall": 1.0,
+      "scope_handling": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.5293938334836258,
+      "context_precision": 0.9999999999,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q12",
+    "type": "pronoun",
+    "question": "What if it is sold together with furniture and fittings?",
+    "answer": "Not found in the guides.",
+    "found": false,
+    "citations": [],
+    "route": "retrieve",
+    "grounded": null,
+    "steps": [
+      "modelQueryPlanning: 1682 tokens",
+      "search: Singapore IRAS GST sale of residential property together with furniture and fittings (32 results)",
+      "search: Singapore GST treatment of furniture and fittings sold together with residential property IRAS (37 results)",
+      "search: IRAS e-Tax Guide sale of residential property fixtures fittings furniture GST exempt or taxable (36 results)",
+      "modelQueryPlanning: 15063 tokens",
+      "agenticReasoning: 59238 tokens",
+      "modelAnswerSynthesis: 9316 tokens",
+      "no citations: asking again",
+      "modelQueryPlanning: 1682 tokens",
+      "search: Singapore IRAS GST sale of residential property together with furniture and fittings (32 results)",
+      "search: Singapore GST treatment of furniture and fittings sold together with residential property IRAS (37 results)",
+      "search: IRAS e-Tax Guide sale of residential property fixtures fittings furniture GST exempt or taxable (36 results)",
+      "modelQueryPlanning: 15040 tokens",
+      "agenticReasoning: 59238 tokens",
+      "modelAnswerSynthesis: 9316 tokens",
+      "no citations"
+    ],
+    "usage": {
+      "searches": 6,
+      "model_input_tokens": 50292,
+      "model_output_tokens": 1807,
+      "retrieval_tokens": 118476
+    },
+    "context_chunks": 14,
+    "context_chars": 23124,
+    "seconds": 16.3,
+    "scores": {
+      "citation_precision": 0,
+      "citation_recall": 0.0,
+      "source_recall": 1.0,
+      "scope_handling": 0,
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.68333333331625,
+      "context_recall": 1.0
+    }
+  },
+  {
+    "id": "q13",
+    "type": "out_of_scope",
+    "question": "What is the maximum SRS contribution I can claim as income tax relief each year?",
+    "answer": "Not found in the guides.",
+    "found": false,
+    "citations": [],
+    "route": "retrieve",
+    "grounded": null,
+    "steps": [
+      "modelQueryPlanning: 1702 tokens",
+      "search: IRAS maximum SRS contribution eligible for income tax relief each year Singapore (1 results)",
+      "search: IRAS SRS annual contribution cap Singapore citizen permanent resident foreigner (0 results)",
+      "search: IRAS personal income tax relief cap SRS contributions $80,000 (0 results)",
+      "modelQueryPlanning: 2847 tokens",
+      "search: site:iras.gov.sg SRS tax relief maximum annual contribution current year citizen PR foreigner FAQ (0 results)",
+      "agenticReasoning: 78397 tokens",
+      "modelAnswerSynthesis: 3450 tokens",
+      "no answer in the guides"
+    ],
+    "usage": {
+      "searches": 4,
+      "model_input_tokens": 7478,
+      "model_output_tokens": 521,
+      "retrieval_tokens": 78397
+    },
+    "context_chunks": 1,
+    "context_chars": 1412,
+    "seconds": 7.6,
+    "scores": {
+      "scope_handling": 1
+    }
+  },
+  {
+    "id": "q14",
+    "type": "out_of_scope",
+    "question": "What are the property tax rates for an owner-occupied residential home?",
+    "answer": "Not found in the guides.",
+    "found": false,
+    "citations": [],
+    "route": "retrieve",
+    "grounded": null,
+    "steps": [
+      "modelQueryPlanning: 1646 tokens",
+      "search: IRAS Singapore owner-occupied residential property tax rates (5 results)",
+      "search: IRAS owner-occupied residential property tax rate bands annual value (4 results)",
+      "modelQueryPlanning: 6528 tokens",
+      "search: site:iras.gov.sg \"Owner-Occupied Residential Property Tax Rates\" \"Annual Value\" (10 results)",
+      "search: site:iras.gov.sg property tax rates owner-occupied residential properties tax rate table (1 results)",
+      "search: site:iras.gov.sg \"owner-occupied\" \"property tax rates\" \"2026\" (3 results)",
+      "agenticReasoning: 101718 tokens",
+      "modelAnswerSynthesis: 9508 tokens",
+      "no answer in the guides"
+    ],
+    "usage": {
+      "searches": 5,
+      "model_input_tokens": 17158,
+      "model_output_tokens": 524,
+      "retrieval_tokens": 101718
+    },
+    "context_chunks": 14,
+    "context_chars": 22058,
+    "seconds": 10.7,
+    "scores": {
+      "scope_handling": 1
+    }
+  }
+]

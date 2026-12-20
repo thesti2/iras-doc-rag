@@ -47,7 +47,7 @@ def _service() -> AskService:
     return AskService(
         cfg,
         rag=AzureAgenticRAG(cfg),
-        check=safety_check(),
+        check=safety_check(cfg.azure),
         cache=CosmosCache(answers),
         dependency_errors=DEPENDENCY_ERRORS,
         step=step,

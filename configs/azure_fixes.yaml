@@ -1,0 +1,9 @@
+# Azure plus our own fixes for the gaps its evals showed. Reported apart from azure_agentic, so
+# that one keeps measuring Azure as it comes. Uses the same index: no new ingest needed.
+base: configs/azure_agentic.yaml
+name: azure_fixes
+
+azure:
+  ask_again_without_sources: true   # one more try when an answer cites nothing
+  own_attack_check: true            # our sanitizer before Prompt Shields
+  own_phone_pattern: true           # our phone pattern instead of Azure's

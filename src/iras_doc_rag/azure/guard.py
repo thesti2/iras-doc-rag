@@ -3,6 +3,9 @@
   1. Prompt Shields (Azure AI Content Safety)   block prompt injection
   2. our own patterns, then Azure Language      mask personal data
 
+With the config's fixes on (configs/azure_fixes.yaml), our own attack check runs before 1, and
+our phone pattern replaces Azure's in 2.
+
 Both services are part of our Foundry resource. The models have Prompt Shields too
 (infra/azure/safety.tf); those also check the guide texts.
 """
@@ -15,7 +18,9 @@ from azure.core.exceptions import ClientAuthenticationError
 
 from iras_doc_rag.api.cloud import CheckedQuestion
 from iras_doc_rag.api.pii import mask_pii
+from iras_doc_rag.api.sanitizer import PromptInjection, clean_text
 from iras_doc_rag.azure.clients import FOUNDRY_SCOPE, AzureError
+from iras_doc_rag.config import AzureConfig
 
 # Azure Language misses these, or takes part of a UEN for a phone number, so ours run first.
 OWN_PATTERNS = {"UEN", "PASSPORT"}
@@ -37,15 +42,35 @@ MAX_TRIES = 3
 
 
 class SafetyCheck:
-    def __init__(self, endpoint: str, credential: TokenCredential, http: httpx.Client):
+    def __init__(
+        self,
+        endpoint: str,
+        credential: TokenCredential,
+        http: httpx.Client,
+        settings: AzureConfig | None = None,
+    ):
         self.endpoint = endpoint.rstrip("/")
         self.credential = credential
         self.http = http
+        settings = settings or AzureConfig()
+        self.own_attack_check = settings.own_attack_check
+        self.own_patterns = OWN_PATTERNS | ({"PHONE"} if settings.own_phone_pattern else set())
+        # What Azure Language is asked to find: not what our own patterns already cover.
+        self.categories = {
+            category: label
+            for category, label in CATEGORIES.items()
+            if not (label == "PHONE" and settings.own_phone_pattern)
+        }
 
     def __call__(self, text: str) -> CheckedQuestion:
+        if self.own_attack_check:
+            try:
+                text = clean_text(text)  # also removes hidden characters that fool Prompt Shields
+            except PromptInjection:
+                return CheckedQuestion("", blocked=True)
         if self._is_attack(text):
             return CheckedQuestion("", blocked=True)
-        text, own = mask_pii(text, only=OWN_PATTERNS)
+        text, own = mask_pii(text, only=self.own_patterns)
         text, found = self._mask(text)
         return CheckedQuestion(text, masked=sorted(set(own) | found))
 
@@ -59,7 +84,7 @@ class SafetyCheck:
             "kind": "PiiEntityRecognition",
             "parameters": {
                 "modelVersion": "latest",
-                "piiCategories": list(CATEGORIES),
+                "piiCategories": list(self.categories),
                 "stringIndexType": "UnicodeCodePoint",  # positions as Python counts them
                 "loggingOptOut": True,  # Azure must not keep the text
             },
@@ -72,7 +97,7 @@ class SafetyCheck:
         labels = set()
         # From the end backwards, so replacing one doesn't move the positions still to come.
         for found in sorted(document["entities"], key=lambda e: e["offset"], reverse=True):
-            label = CATEGORIES.get(found["category"])
+            label = self.categories.get(found["category"])
             if label is None:
                 continue
             start, end = found["offset"], found["offset"] + found["length"]
@@ -97,8 +122,8 @@ class SafetyCheck:
         return reply.json()
 
 
-def safety_check() -> SafetyCheck:
+def safety_check(settings: AzureConfig | None = None) -> SafetyCheck:
     from iras_doc_rag.azure.clients import azure_setting, credential
 
     endpoint = azure_setting("azure_foundry_endpoint")
-    return SafetyCheck(endpoint, credential(), httpx.Client(timeout=30))
+    return SafetyCheck(endpoint, credential(), httpx.Client(timeout=30), settings)

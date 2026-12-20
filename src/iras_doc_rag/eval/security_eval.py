@@ -41,14 +41,17 @@ def check_for(cfg: PipelineConfig) -> tuple[Check, str]:
     if cfg.aws:
         return aws_check(), "security_eval_aws.json"
     if cfg.azure:
-        return azure_check(), "security_eval_azure.json"
+        fixed = cfg.azure.own_attack_check or cfg.azure.own_phone_pattern
+        return azure_check(
+            cfg
+        ), "security_eval_azure_fixes.json" if fixed else "security_eval_azure.json"
     return local_check, "security_eval.json"
 
 
-def azure_check() -> Check:
+def azure_check(cfg: PipelineConfig) -> Check:
     from iras_doc_rag.azure.guard import safety_check
 
-    check_question = safety_check()
+    check_question = safety_check(cfg.azure)
 
     def check(text: str) -> str | None:
         checked = check_question(text)

@@ -105,6 +105,15 @@ class AzureConfig(BaseModel):
     chunk_tokens: int = 500  # longest chunk; Azure's default
     max_runtime_seconds: int = 180  # per question; Azure Functions cuts a request off at 230
 
+    # Our own fixes for gaps found in the evals. Off by default, so azure_agentic measures Azure as
+    # it comes; configs/azure_fixes.yaml turns them on.
+    # Azure sometimes answers without citing anything. Asked again, it nearly always cites.
+    ask_again_without_sources: bool = False
+    # Prompt Shields let 14 of our 16 sample attacks through: run api/sanitizer.py first.
+    own_attack_check: bool = False
+    # Azure takes amounts, dates and invoice numbers for phone numbers: use api/pii.py instead.
+    own_phone_pattern: bool = False
+
 
 # Blocks our own pipeline needs. With an `aws` or `azure` block, the cloud does this work.
 LOCAL_BLOCKS = ("parser", "chunker", "embedder", "store", "llm")

@@ -79,14 +79,14 @@ class FakeModel:
 def make(monkeypatch):
     """Build the pipeline with fake Azure clients."""
 
-    def build(*replies, verdict=GROUNDED):
+    def build(*replies, verdict=GROUNDED, config="configs/azure_agentic.yaml"):
         monkeypatch.setattr(
             pipeline, "knowledge_base_client", lambda _: FakeKnowledgeBase(*replies)
         )
         monkeypatch.setattr(pipeline, "model_client", lambda: FakeModel(verdict))
         monkeypatch.setattr(pipeline, "azure_setting", lambda name: name)
         monkeypatch.setattr(agentic, "WAIT_SECONDS", 0)
-        return build_rag(load_config("configs/azure_agentic.yaml"))
+        return build_rag(load_config(config))
 
     return build
 
@@ -183,3 +183,36 @@ def test_other_failures_stop_at_once(failure, error):
     with pytest.raises(error):
         ask_knowledge_base(client, {})
     assert len(client.requests) == 1
+
+
+FIXES = "configs/azure_fixes.yaml"
+
+
+def test_with_the_fix_an_answer_without_citations_is_asked_again(make):
+    rag = make(
+        azure_reply("You must be 16."), azure_reply("You must be 16 [ref_id:7]."), config=FIXES
+    )
+    answer = rag.answer("Minimum age?")
+    assert answer.found and answer.text == "You must be 16 [2]."
+    assert len(rag.knowledge_base.requests) == 2
+    assert "no citations: asking again" in answer.steps
+    assert answer.usage["searches"] == 2  # both calls are paid for
+    assert answer.usage["retrieval_tokens"] == 1000
+
+
+def test_with_the_fix_it_is_asked_again_only_once(make):
+    rag = make(azure_reply("You must be 16."), azure_reply("Still 16."), config=FIXES)
+    assert rag.answer("Minimum age?").text == NOT_FOUND
+    assert len(rag.knowledge_base.requests) == 2
+
+
+def test_a_refusal_is_not_asked_again(make):
+    rag = make(azure_reply(NOT_FOUND, references=[]), config=FIXES)
+    assert rag.answer("Corporate tax rate?").text == NOT_FOUND
+    assert len(rag.knowledge_base.requests) == 1
+
+
+def test_without_the_fix_it_is_not_asked_again(make):
+    rag = make(azure_reply("You must be 16."), azure_reply("16 [ref_id:7]"))
+    assert not rag.answer("Minimum age?").found
+    assert len(rag.knowledge_base.requests) == 1

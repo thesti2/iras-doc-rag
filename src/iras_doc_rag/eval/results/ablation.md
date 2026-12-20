@@ -29,6 +29,8 @@ up to 0.08, so differences of that size are not evidence on their own.
 | agent | `hybrid_rerank` + agent | 0.96 | 0.77 | 0.70 | 0.92 | 0.69 | 0.88 | 0.88 | 1.00 | 15.4 |
 | agent_rerank_fused | `hybrid_rerank_fused` + agent | 0.95 | 0.79 | 0.72 | 1.00 | 0.75 | 0.96 | 0.96 | 1.00 | 13.7 |
 | aws_agentic | everything on AWS (Bedrock) | 0.96 | 0.82 | 0.64 | 0.97 | 0.85 | 0.96 | 0.88 | 1.00 | 4.2 |
+| azure_agentic | everything on Azure (AI Search) | 0.92 | 0.66 | 0.74 | 1.00 | 0.76 | 0.88 | 1.00 | 0.93 | 10.1 |
+| azure_fixes | `azure_agentic` + our fixes | 0.89 | 0.66 | 0.82 | 1.00 | 0.81 | 0.88 | 1.00 | 0.93 | 12.0 |
 
 Source recall = share of the labelled quotes in the chunks the LLM saw. For configs
 without the agent that is the strict recall@5.
@@ -46,3 +48,5 @@ without the agent that is the strict recall@5.
 | agent | hybrid_rerank | +0.06 | +0.04 | +0.04 |
 | agent_rerank_fused | hybrid_rerank_fused | -0.02 | +0.04 | +0.04 |
 | aws_agentic | agent_rerank_fused | +0.10 | +0.00 | -0.08 |
+| azure_agentic | agent_rerank_fused | +0.01 | -0.08 | +0.04 |
+| azure_fixes | azure_agentic | +0.04 | +0.00 | +0.00 |

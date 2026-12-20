@@ -64,7 +64,9 @@ def main(argv: list[str] | None = None) -> None:
     api.add_argument("--config", help="the config the API runs (to compare with its results)")
     api.add_argument("--url", default="http://127.0.0.1:8000")
     sec = sub.add_parser("eval-security", help="PII masking and prompt-injection blocking")
-    sec.add_argument("--config", default=DEFAULT_CONFIG, help="an AWS config tests the guardrail")
+    sec.add_argument(
+        "--config", default=DEFAULT_CONFIG, help="an AWS or Azure config tests its own safety check"
+    )
 
     ablation = sub.add_parser("ablation", help="one table comparing all setups")
     ablation.add_argument(

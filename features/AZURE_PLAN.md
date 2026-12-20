@@ -101,27 +101,33 @@ Golden set unchanged (14 questions), same judge, same scoring code.
 - [x] Student Pass question by hand
 - [x] Read every answer that lost points: real mistake, different wording, or a limit of our scoring?
 - [x] Check results files for subscription ids and resource names before committing
-- [ ] Compare the estimated cost with the Azure bill (on 2026-12-21 Azure showed no cost for this project yet)
+- [ ] Compare the estimated cost with the Azure bill. Done for 20 Dec (see Phase 4 results); the eval days were not on the bill yet on 2026-12-21
 - [ ] *Optional:* the 20 extra questions used when tuning AWS, as a second opinion
 
 **Done when:** the saved results are complete and each gap to the custom flow has an explanation.
 
 The Azure resources were destroyed on 2026-12-21, after this phase.
 
-Proposed next, not decided yet. Report it separately as "Azure plus our fixes", so the comparison stays fair:
-- [ ] Ask again once when an answer has no sources
-- [ ] Run our own attack check before Azure's
-- [ ] Use our own phone number pattern instead of Azure's
-- [ ] Rerun the answer and security evals. This needs `terraform apply`, `scripts/azure_env.py` and `ingest` first
+## Fixes: Azure plus our own checks
+
+Reported separately as `azure_fixes`, so `azure_agentic` still measures Azure as it comes. Each fix is a
+switch in the `azure:` config block, off by default.
+- [x] Ask again once when an answer has no sources (`ask_again_without_sources`)
+- [x] Run our own attack check before Azure's (`own_attack_check`)
+- [x] Use our own phone number pattern instead of Azure's (`own_phone_pattern`)
+- [x] Unit tests for each switch, on and off
+- [x] Rerun the answer and security evals, after `terraform apply`, `scripts/azure_env.py` and `ingest` (290 chunks again)
+
+Done on 2026-12-21.
 
 ## Phase 4: README and cost comparison
 
-- [ ] Add `azure_agentic` to `STEPS` in `eval/ablation.py`; rebuild `ablation.md`
-- [ ] README: Azure diagram, approach, how to run and how to remove it
-- [ ] README: one table with custom, AWS and Azure side by side
-- [ ] README: monthly cost at 1,000, 10,000 and 100,000 questions for all three, with all assumptions listed
-- [ ] README: lessons learned, and when to choose which
-- [ ] Final check for private information, since the repo is public
+- [x] Add `azure_agentic` and `azure_fixes` to `STEPS` in `eval/ablation.py`; rebuild `ablation.md`
+- [x] README: Azure diagram, approach, how to run and how to remove it
+- [x] README: one table with custom, AWS and Azure side by side
+- [x] README: monthly cost at 1,000, 10,000 and 100,000 questions for all three, with all assumptions listed
+- [x] README: lessons learned, and when to choose which
+- [x] Final check for private information, since the repo is public
 - [ ] Destroy the Azure resources, unless we agree to keep them
 
 **Done when:** every number in the README can be traced to a saved result or a listed price.
@@ -169,6 +175,38 @@ Security samples, only the check in front of the pipeline:
 - The 5 mistakes are amounts, a date and an invoice number taken for phone numbers.
 
 Student Pass question: right answer, right page.
+
+### Fixes and Phase 4 (2026-12-21)
+
+| Metric | Azure run 2 | Azure + fixes |
+|---|---|---|
+| Faithfulness | 0.92 | 0.89 |
+| Answer relevancy | 0.66 | 0.66 |
+| Context precision | 0.74 | 0.82 |
+| Context recall | 1.00 | 1.00 |
+| Citation precision | 0.76 | 0.81 |
+| Citation recall | 0.88 | 0.88 |
+| Source recall | 1.00 | 1.00 |
+| Scope handling | 0.93 | 0.93 |
+| Seconds per question | 10.1 | 12.0 |
+
+- **Asking again** happened for 2 of 14 questions. q04 came back with citations and was right. q12 came back
+  without citations twice, with almost the same searches and tokens; a separate try afterwards gave the right
+  answer with citations (pages not checked).
+- **Security, Azure + fixes:** 23 of 23 masked, 15 of 16 attacks blocked (only the Malay one got through), 0 of
+  41 normal texts changed.
+- **Bug found:** `scripts/eval.py security` dropped `--config`, so it always tested our own checks. The Phase 3
+  Azure security result was made with the CLI directly and is valid; the script now passes the config on.
+- **One agentic call hung for 5 minutes** in a first fixes run, although we ask Azure to stop after 180 seconds.
+  The client waits up to 300 seconds, longer than the Function's 230. That run was also missing the judge
+  (Ollama was not running), so it was thrown away and run again. Not fixed: a client time-out under 230 seconds
+  would be the next step.
+
+Bill for 20 Dec 2026 ($3.49 in total, mostly building and testing): search $0.101 an hour, pages $5 per
+1,000 (432 pages: two full readings), `gpt-5.6-luna` $0.20 in and $1.20 out, Prompt Shields $0.375 per 1,000
+text records. All match the list prices. Of 2.8 million input tokens, 46% were billed as cache writes at $0.25
+per million and 40% as cached reads at $0.02, so input cost $0.15 per million on average, not the $0.20 we
+estimated with. Personal data detection was within the free monthly records.
 
 Cost from the recorded usage: about $0.007 per question (models $0.0057, agentic retrieval $0.0011), without the
 safety checks and without the search service's fixed $2.42 a day.
