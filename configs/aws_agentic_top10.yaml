@@ -1,0 +1,7 @@
+# The AWS flow with 10 results per search instead of 5 (AWS's default).
+# Compare with aws_agentic.
+base: configs/aws_agentic.yaml
+name: aws_agentic_top10
+
+retriever:
+  top_k: 10

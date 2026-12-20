@@ -194,3 +194,36 @@ How the monthly costs in the README were worked out, in USD per question:
 
 AWS and the rented server cost the same at about 91,000 questions a month. 350 W, 400 tokens, 1.30 and the
 Lambda time are assumptions. The searches, grounding units and 13.7 s come from the saved results.
+
+### Tuning AWS after Phase 4 (2026-12-20)
+
+Two request settings, tried on 20 new questions that are not in the golden set (each asked twice):
+
+| Setting | Quotes found, easier set | Quotes found, harder set |
+|---|---|---|
+| Current: 5 results per search | 36 of 36 | 19 of 30 |
+| 10 results per search | 34 of 36 | **24 of 30** |
+| "Search each part separately" added to the question | 34 of 36 | 22 of 30 |
+
+Then one run of the golden set with 10 results (`configs/aws_agentic_top10.yaml`):
+
+| | 5 results | 10 results |
+|---|---|---|
+| Source recall | 0.88 | 0.88 |
+| Citation P / R | **0.85** / 0.96 | 0.79 / 0.96 |
+| Context precision / recall | 0.64 / 0.97 | **0.73** / 0.97 |
+| Faithfulness | 0.96 | 0.96 |
+| Answer relevancy | 0.82 | 0.77 |
+| Seconds, estimated cost per question | 4.2 s, $0.006 | 4.1 s, $0.006 |
+
+- **5 results stays the default.** 10 found more evidence on the harder questions, but the golden scores did
+  not improve, and no difference there is larger than one question can cause.
+- **q09 and q10 still lose the same points.** The missing table row for q10 is in the index, and a plain
+  search for its wording finds it first. The agentic search does not return it.
+- **Our source recall may be too low for AWS.** For q10 its answer repeats that row word for word, although
+  neither the search results in the trace nor the final passages contain it. AWS says it can expand top
+  passages to more of the document, so its model may see more than the API returns. Not proven.
+- **A mistake no setting fixed:** for purchases from a supplier that is not GST-registered, AWS gives code
+  NG. The guide says NR.
+
+Not tried: a retrieval instruction, another model, other chunk sizes.
