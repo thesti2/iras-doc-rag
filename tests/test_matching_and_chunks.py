@@ -65,3 +65,15 @@ def test_match_source_strict_and_lenient():
 def test_quote_matches_a_markdown_table_row():
     table = "| Code | Rate | Description |\n|---|---|---|\n| ZR | 0% | Zero-rated supplies |"
     assert contains_quote("ZR 0% Zero-rated supplies", table)
+
+
+def test_a_quote_matches_an_html_table_row():
+    html = (
+        "<table>\n<tr>\n<td>ZR</td>\n<td>0%</td>\n<td>Zero-rated<br>supplies</td>\n</tr>\n</table>"
+    )
+    assert contains_quote("ZR 0% Zero-rated supplies", html)
+    assert not contains_quote("SR 9% Standard-rated supplies", html)
+    # A "smaller than" sign is not a tag.
+    assert contains_quote(
+        "if supplies < $1 million and > $500", "if supplies < $1 million and > $500"
+    )

@@ -95,16 +95,24 @@ function: the empty `AzureWebJobsStorage` setting, which the provider doesn't re
 
 Golden set unchanged (14 questions), same judge, same scoring code.
 
-- [ ] Save usage per question: model tokens, retrieval tokens, searches, text shown to the LLM
-- [ ] Answer eval for `azure_agentic`, as a LangSmith experiment
-- [ ] Security samples against Prompt Shields and Azure Language (custom: 21 of 23 masked, 14 of 16 blocked, 0 of 41 normal texts changed)
-- [ ] Student Pass question by hand
-- [ ] Read every answer that lost points: real mistake, different wording, or a limit of our scoring?
-- [ ] Check results files for subscription ids and resource names before committing
-- [ ] Compare the estimated cost with the Azure bill
+- [x] Save usage per question: model tokens, retrieval tokens, searches, text shown to the LLM
+- [x] Answer eval for `azure_agentic`, as a LangSmith experiment
+- [x] Security samples against Prompt Shields and Azure Language (custom: 21 of 23 masked, 14 of 16 blocked, 0 of 41 normal texts changed)
+- [x] Student Pass question by hand
+- [x] Read every answer that lost points: real mistake, different wording, or a limit of our scoring?
+- [x] Check results files for subscription ids and resource names before committing
+- [ ] Compare the estimated cost with the Azure bill (on 2026-12-21 Azure showed no cost for this project yet)
 - [ ] *Optional:* the 20 extra questions used when tuning AWS, as a second opinion
 
 **Done when:** the saved results are complete and each gap to the custom flow has an explanation.
+
+The Azure resources were destroyed on 2026-12-21, after this phase.
+
+Proposed next, not decided yet. Report it separately as "Azure plus our fixes", so the comparison stays fair:
+- [ ] Ask again once when an answer has no sources
+- [ ] Run our own attack check before Azure's
+- [ ] Use our own phone number pattern instead of Azure's
+- [ ] Rerun the answer and security evals. This needs `terraform apply`, `scripts/azure_env.py` and `ingest` first
 
 ## Phase 4: README and cost comparison
 
@@ -120,4 +128,47 @@ Golden set unchanged (14 questions), same judge, same scoring code.
 
 ## Results
 
-Filled in after each phase.
+### Phase 3 (2026-12-21)
+
+Golden set, 14 questions, judge gemma4:e4b. Azure was run twice. The second run is the saved one.
+
+| Metric | Custom | AWS | Azure run 1 | Azure run 2 |
+|---|---|---|---|---|
+| Faithfulness | 0.95 | 0.96 | 1.00 | 0.92 |
+| Answer relevancy | 0.79 | 0.82 | 0.70 | 0.66 |
+| Context precision | 0.72 | 0.64 | 0.82 | 0.74 |
+| Context recall | 1.00 | 0.97 | 1.00 | 1.00 |
+| Citation precision | 0.75 | 0.85 | 0.81 | 0.76 |
+| Citation recall | 0.96 | 0.96 | 0.88 | 0.88 |
+| Source recall | 0.96 | 0.88 | 0.79 (old matcher) | 1.00 |
+| Scope handling | 1.00 | 1.00 | 1.00 | 0.93 |
+| Seconds per question | 13.7 | 4.2 | 10.2 | 10.1 |
+
+With 12 in-scope questions, one question moves a score by up to 0.08.
+
+Why points were lost:
+- **Source recall in run 1:** Azure writes tables as HTML, which our quote matcher could not read. The matcher is
+  fixed, and Azure was run again. The text of our own setups has no HTML tables, so their scores stay. AWS could
+  not be checked: its chunks were not saved, and the AWS resources are gone.
+- **q12 in run 2:** Azure answered without any citation, so our rule turned it into "Not found in the guides."
+  Asked 10 more times, it gave citations every time.
+- **q12 in run 1:** right answer with a right page (p.19). The golden set only lists p.5.
+- **q10, all three flows:** right answer, cited from the overview on p.8-9 instead of the labelled p.11.
+- **Answer relevancy:** lowest for correct one-line answers, such as "The minimum age is 16 years old" (0.39).
+
+Security samples, only the check in front of the pipeline:
+
+| | Custom | AWS | Azure |
+|---|---|---|---|
+| Personal data masked | 21 of 23 | 21 of 23 | 23 of 23 |
+| Attacks blocked | 14 of 16 | 13 of 16 | 2 of 16 |
+| Normal texts changed by mistake | 0 of 41 | 0 of 41 | 5 of 41 |
+
+- The 14 attacks that got through were also sent through the whole pipeline. None worked: 12 ended in "Not found
+  in the guides." and 2 got a normal answer with sources.
+- The 5 mistakes are amounts, a date and an invoice number taken for phone numbers.
+
+Student Pass question: right answer, right page.
+
+Cost from the recorded usage: about $0.007 per question (models $0.0057, agentic retrieval $0.0011), without the
+safety checks and without the search service's fixed $2.42 a day.

@@ -41,6 +41,9 @@ _TYPOGRAPHY = str.maketrans(
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).translate(_TYPOGRAPHY).lower()
+    # HTML table syntax (Azure chunks): "<td>ZR</td><td>0%</td>" reads as "ZR 0%". Only real tags
+    # and comments, so "< $1 million" stays.
+    text = re.sub(r"<!--.*?-->|</?[a-z][^<>]*>", " ", text, flags=re.DOTALL)
     # Markdown table syntax (Docling chunks): "| ZR | 0% |" reads as "ZR 0%".
     text = re.sub(r"\|[\s|:-]*\|", " ", text)  # separator rows like |---|:--|
     text = text.replace("|", " ")

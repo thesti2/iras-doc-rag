@@ -4,6 +4,7 @@ The reply has the answer with citations like [ref_id:3], the chunks it was writt
 (references), and an activity log of what Azure did.
 """
 
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -14,8 +15,10 @@ from azure.search.documents.knowledgebases import KnowledgeBaseRetrievalClient
 from iras_doc_rag.api.cloud import Blocked
 from iras_doc_rag.azure.clients import AzureError
 
+logger = logging.getLogger("iras_doc_rag.azure")
+
 MAX_TRIES = 3
-WAIT_SECONDS = 10
+WAIT_SECONDS = 20  # then 40: together a full minute, after which Azure's limit starts again
 # Worth another try: the model behind the knowledge base is busy. The Azure client itself already
 # retries when the search service is busy.
 BUSY = re.compile(r"\b429\b|TooManyRequests|RateLimit|rate limit|throttl", re.IGNORECASE)
@@ -53,6 +56,7 @@ def ask_knowledge_base(client: KnowledgeBaseRetrievalClient, request: dict) -> A
             raise QuestionBlocked("The question was blocked by the model's guardrail")
         if not BUSY.search(problem) or attempt == MAX_TRIES:
             raise AzureError(f"Agentic retrieval failed: {problem}")
+        logger.warning("The model is busy, trying again in %d seconds", WAIT_SECONDS * attempt)
         time.sleep(WAIT_SECONDS * attempt)
     raise AssertionError("unreachable")
 

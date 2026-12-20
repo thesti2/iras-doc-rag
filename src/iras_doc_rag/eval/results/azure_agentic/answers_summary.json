@@ -1,0 +1,71 @@
+{
+  "config": "azure_agentic",
+  "experiment": "azure_agentic-1254d4f4",
+  "run_at": "2026-12-20T16:05:29+00:00",
+  "seconds_per_question": 10.1,
+  "context_chunks_per_question": 12.3,
+  "context_chars_per_question": 19457,
+  "usage_total": {
+    "searches": 34,
+    "model_input_tokens": 266341,
+    "model_output_tokens": 9863,
+    "retrieval_tokens": 674068,
+    "check_input_tokens": 62315,
+    "check_output_tokens": 1592
+  },
+  "overall": {
+    "answer_relevancy": 0.6624,
+    "citation_precision": 0.7639,
+    "citation_recall": 0.875,
+    "context_precision": 0.7419,
+    "context_recall": 1.0,
+    "faithfulness": 0.9167,
+    "scope_handling": 0.9286,
+    "source_recall": 1.0
+  },
+  "by_type": {
+    "multi_hop": {
+      "answer_relevancy": 0.7594,
+      "citation_precision": 0.5833,
+      "citation_recall": 0.75,
+      "context_precision": 0.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 1.0
+    },
+    "out_of_scope": {
+      "scope_handling": 1
+    },
+    "pronoun": {
+      "answer_relevancy": 0.3214,
+      "citation_precision": 0.5,
+      "citation_recall": 0.5,
+      "context_precision": 0.8833,
+      "context_recall": 1.0,
+      "faithfulness": 0.5,
+      "scope_handling": 0.5,
+      "source_recall": 1.0
+    },
+    "simple": {
+      "answer_relevancy": 0.6922,
+      "citation_precision": 0.9,
+      "citation_recall": 1.0,
+      "context_precision": 0.8606,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 1.0
+    },
+    "table": {
+      "answer_relevancy": 0.7755,
+      "citation_precision": 0.8333,
+      "citation_recall": 1.0,
+      "context_precision": 0.9444,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "scope_handling": 1,
+      "source_recall": 1.0
+    }
+  }
+}
