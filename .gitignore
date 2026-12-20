@@ -225,3 +225,10 @@ __marimo__/
 
 data/*
 !data/sources.yaml
+# Terraform. State holds the AWS account id; *.tfvars may hold an email address.
+# (.terraform.lock.hcl is committed on purpose: it pins the provider.)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan

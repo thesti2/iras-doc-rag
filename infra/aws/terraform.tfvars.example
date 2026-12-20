@@ -1,0 +1,5 @@
+# Optional. Copy to terraform.tfvars (gitignored) to get an email when Bedrock spend nears the
+# monthly budget. Without it no budget is created.
+budget_email = ""
+
+# Other settings and their defaults are in variables.tf.
