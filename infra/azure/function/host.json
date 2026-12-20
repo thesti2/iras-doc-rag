@@ -1,0 +1,6 @@
+{
+  "version": "2.0",
+  "telemetryMode": "OpenTelemetry",
+  "functionTimeout": "00:05:00",
+  "extensions": { "http": { "routePrefix": "" } }
+}

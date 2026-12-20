@@ -7,22 +7,15 @@ It is not attached to the agentic call: there it can only block, so a question w
 number in it would be refused instead of masked.
 """
 
-from dataclasses import dataclass, field
 from typing import Any
 
+from iras_doc_rag.api.cloud import CheckedQuestion
 from iras_doc_rag.aws.clients import aws_setting
 
 # AWS limits for the grounding check, in characters.
 MAX_STATEMENT = 5_000
 MAX_QUESTION = 1_000
 MAX_SOURCES = 100_000
-
-
-@dataclass
-class CheckedQuestion:
-    text: str  # with personal data replaced, e.g. "My NRIC is {NRIC}"
-    blocked: bool = False
-    masked: list[str] = field(default_factory=list)  # kinds of data found, e.g. ["NRIC"]
 
 
 def check_question(client: Any, text: str) -> CheckedQuestion:

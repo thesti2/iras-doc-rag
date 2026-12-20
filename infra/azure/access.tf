@@ -1,6 +1,6 @@
 # Who may do what. All sign-ins use Entra ID, so there are no keys to store.
 
-# The login of the Azure Function that answers questions (Phase 2).
+# The login of the Azure Function that answers questions (function.tf).
 resource "azurerm_user_assigned_identity" "pipeline" {
   name                = "${var.project}-pipeline"
   resource_group_name = azurerm_resource_group.rag.name
@@ -24,7 +24,8 @@ locals {
   pipeline_roles = {
     search        = { role = "Search Index Data Reader", scope = local.search }
     use_models    = { role = "Cognitive Services OpenAI User", scope = local.foundry } # grounding check
-    personal_data = { role = "Cognitive Services User", scope = local.foundry }        # Language
+    personal_data = { role = "Cognitive Services User", scope = local.foundry }        # Language, Prompt Shields
+    own_files     = { role = "Storage Blob Data Owner", scope = azurerm_storage_account.function.id }
     send_traces   = { role = "Monitoring Metrics Publisher", scope = azurerm_application_insights.rag.id }
   }
 

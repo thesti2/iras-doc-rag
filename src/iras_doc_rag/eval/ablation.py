@@ -68,7 +68,7 @@ def _run_missing(results: Path) -> None:
 
     for step in STEPS:
         cfg = load_config(f"configs/{step.config}.yaml")
-        one_search = cfg.agent is None and cfg.aws is None
+        one_search = not (cfg.agent or cfg.aws or cfg.azure)
         if one_search and not (results / cfg.name / "retrieval_summary.json").exists():
             print(f"retrieval eval: {cfg.name}")
             run_retrieval_eval(cfg)

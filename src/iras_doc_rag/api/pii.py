@@ -54,10 +54,15 @@ _PATTERNS: list[tuple[str, re.Pattern, object]] = [
 ]
 
 
-def mask_pii(text: str) -> tuple[str, Counter]:
-    """The masked text, and how many identifiers of each kind were masked."""
+def mask_pii(text: str, only: set[str] | None = None) -> tuple[str, Counter]:
+    """The masked text, and how many identifiers of each kind were masked.
+
+    `only` limits it to some labels, for use next to another detector (azure/guard.py).
+    """
     counts: Counter = Counter()
     for label, pattern, check in _PATTERNS:
+        if only is not None and label not in only:
+            continue
 
         def replace(match: re.Match, label=label, check=check) -> str:
             if check and not check(match):

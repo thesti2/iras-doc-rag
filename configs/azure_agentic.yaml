@@ -1,0 +1,23 @@
+# The same RAG flow built from Azure services: Azure AI Search parses, indexes, plans the searches
+# and answers, with models from Microsoft Foundry. Setup: infra/azure/ (Terraform). Compare with
+# agent_rerank_fused and aws_agentic.
+name: azure_agentic
+
+sources: data/sources.yaml
+
+azure:
+  reasoning_effort: medium   # judge the results and search once more if they are not enough
+  chunk_tokens: 500          # longest chunk (Azure's default)
+
+retriever:                   # only the metadata filters apply here
+  latest_only: true
+
+eval:                        # same golden set and judge as every other config
+  k: 5
+  judge:
+    provider: ollama
+    model: gemma4:e4b
+    temperature: 0
+    reasoning_effort: none
+    num_ctx: 16384
+    max_tokens: 4096

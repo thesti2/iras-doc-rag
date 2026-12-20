@@ -22,6 +22,12 @@ variable "embedding_tokens_per_minute" {
   default     = 120
 }
 
+variable "cache_seconds" {
+  description = "How long a finished answer is kept and reused."
+  type        = number
+  default     = 3600
+}
+
 variable "log_retention_days" {
   description = "How long logs and traces are kept. 30 is the lowest Azure allows here."
   type        = number

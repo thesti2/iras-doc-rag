@@ -1,4 +1,4 @@
-"""Rules every pipeline follows for its answers: the "not found" reply, citations, disclaimer."""
+"""Rules every pipeline follows for its answers: "not found" reply, numbered sources, disclaimer."""
 
 import re
 
@@ -10,6 +10,16 @@ DISCLAIMER = (
     "General information from IRAS e-Tax Guides, not tax advice. "
     "Check the cited guide or ask IRAS before acting on it."
 )
+
+
+def format_sources(hits: list[SearchHit]) -> str:
+    blocks = []
+    for i, hit in enumerate(hits, start=1):
+        c = hit.chunk
+        section = " > ".join(c.section_path)
+        header = f"[{i}] {c.title}" + (f" | {section}" if section else "") + f" | p. {c.page_start}"
+        blocks.append(f"{header}\n{c.text}")
+    return "\n\n".join(blocks)
 
 
 def citations_from_markers(text: str, hits: list[SearchHit]) -> list[Citation]:

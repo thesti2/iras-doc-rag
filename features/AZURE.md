@@ -88,7 +88,7 @@ Why these choices:
 | What did the agent do for this question? | The **activity log** in each reply (`includeActivity`): the searches it ran, filters, number of results, tokens and time per step |
 | Why was this request slow, or why did it fail? | **Application Insights**: one trace per request, with a step for the safety check, cache, retrieval and grounding check |
 | Is the search service healthy? | **Azure Monitor** metrics: latency, queries per second, throttled queries |
-| Did indexing work? | Indexer status and Azure AI Search logs |
+| Did indexing work? | `iras-doc-rag ingest` stops on any error or warning; the indexer status in Azure has the details |
 | Are the answers good? | **LangSmith** and RAGAS, unchanged |
 
 - **Azure's documentation does not show agentic retrieval appearing in traces by itself.** Our code therefore
@@ -122,6 +122,19 @@ Settled in Phase 1 (2026-12-20):
 - Personal data detection works in Singapore. It found both FIN numbers we tried (F and G) as well as an NRIC.
 - With its default settings it also masks "GST" as an organisation, so we must name the types to look for.
 - Read back from Azure, our guardrail shows only the filters we listed, none from its base policy.
+
+Settled in Phase 2 (2026-12-20):
+
+- Azure can report "success" for an indexing run that had problems. One guide has no edition, and Azure only
+  gave a warning about it. Ingestion therefore stops on warnings too.
+- Prompt Shields also works as a separate call in Singapore, so attacks are stopped before anything is searched.
+  The guardrail on the model blocks attacks inside agentic retrieval as well.
+- Azure needs to be told that every question is about Singapore tax. Otherwise it also searches for other
+  countries' GST. It also needs to be told which language to answer in: some English questions got an answer in
+  Chinese or Tamil.
+- The search service's request log stores the search texts, so it is switched off. Only its metrics are kept.
+- One question uses about 20,000 to 35,000 model tokens. With our limit of 100,000 tokens a minute, that is
+  about 3 to 5 questions a minute. Above that, Azure replies "too many requests" and we retry, then give up.
 
 # Cost
 

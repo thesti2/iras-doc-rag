@@ -12,6 +12,8 @@ TIMEOUT_SECONDS = 3
 def check_health(cfg: PipelineConfig) -> dict[str, bool]:
     if cfg.aws:
         return {"knowledge_base": _knowledge_base_ok()}
+    if cfg.azure:
+        return {"knowledge_base": _azure_knowledge_base_ok()}
     settings = get_settings()
     checks = {"database": _database_ok(settings.database_url)}
     if cfg.reranker.name == "bge":
@@ -37,6 +39,19 @@ def _knowledge_base_ok() -> bool:
     except BotoCoreError, ClientError, RuntimeError:  # RuntimeError: id not set
         return False
     return reply["knowledgeBase"]["status"] == "ACTIVE"
+
+
+def _azure_knowledge_base_ok() -> bool:
+    from azure.core.exceptions import AzureError
+
+    from iras_doc_rag.azure.clients import index_client
+    from iras_doc_rag.azure.definitions import KNOWLEDGE_BASE
+
+    try:
+        index_client().get_knowledge_base(KNOWLEDGE_BASE)
+    except AzureError, RuntimeError:  # RuntimeError: address not set
+        return False
+    return True
 
 
 def _responds(url: str) -> bool:

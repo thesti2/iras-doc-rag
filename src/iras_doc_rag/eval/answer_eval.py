@@ -249,7 +249,7 @@ def run_answer_eval(cfg: PipelineConfig, with_ragas: bool = True) -> dict:
         experiment_prefix=cfg.name,
         metadata={
             "config": cfg.model_dump(),
-            "llm": cfg.llm.model if cfg.llm else "chosen by AWS",
+            "llm": _answer_model(cfg),
             "judge": cfg.eval.judge.model,
         },
         max_concurrency=cfg.eval.concurrency,
@@ -321,3 +321,9 @@ def _save_local(cfg: PipelineConfig, experiment: str, rows: list) -> dict:
     (out / "answers_per_question.json").write_text(json.dumps(per_question, indent=2))
     (out / "answers_summary.json").write_text(json.dumps(summary, indent=2))
     return summary
+
+
+def _answer_model(cfg: PipelineConfig) -> str:
+    if cfg.azure:
+        return "gpt-5.6-luna"  # infra/azure/models.tf
+    return cfg.llm.model if cfg.llm else "chosen by AWS"

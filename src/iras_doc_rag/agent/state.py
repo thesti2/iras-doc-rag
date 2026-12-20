@@ -76,18 +76,6 @@ class GradeReply(BaseModel):
     relevant: list[int] = Field(description="Numbers of the relevant excerpts; empty if none")
 
 
-class Unsupported(BaseModel):
-    statement: str = Field(description="The statement, copied from the answer")
-    reason: str = Field(description="What the sources say instead")
-
-
-class GroundingReply(BaseModel):
-    # Written first, so the model works out the answer itself before it judges the draft.
-    sources_say: str = Field(description="The answer to the question according to the sources")
-    unsupported: list[Unsupported] = Field(description="Empty if the sources support everything")
-    grounded: bool
-
-
 def merge_sources(parts: list[SubQuestion], limit: int) -> list[SearchHit]:
     """The chunks to answer from, at most `limit`, in this order:
 

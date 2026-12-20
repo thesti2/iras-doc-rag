@@ -6,7 +6,6 @@ reply then costs some quality, never the whole answer.
 """
 
 import logging
-import re
 from dataclasses import replace
 
 from langchain_core.exceptions import OutputParserException
@@ -19,16 +18,21 @@ from iras_doc_rag.agent import prompts
 from iras_doc_rag.agent.state import (
     AgentState,
     GradeReply,
-    GroundingReply,
     RequeryReply,
     RewriteReply,
     RouteReply,
     SubQuestion,
     merge_sources,
 )
+from iras_doc_rag.answers import (
+    NOT_FOUND,
+    citations_from_markers,
+    format_sources,
+    is_not_found,
+)
 from iras_doc_rag.config import AgentConfig
+from iras_doc_rag.grounding import CHECK, GroundingReply, check_request, find_problems
 from iras_doc_rag.models import SearchFilter, SearchHit, SourceDoc
-from iras_doc_rag.rag import NOT_FOUND, citations_from_markers, format_sources, is_not_found
 from iras_doc_rag.retrieval.retriever import Retriever
 
 logger = logging.getLogger(__name__)
@@ -204,31 +208,18 @@ class AgentNodes:
 
         reply = self._decide(
             GroundingReply,
-            prompts.CHECK,
+            CHECK,
             [
                 HumanMessage(
-                    f"Sources:\n\n{format_sources(state['sources'])}\n\n"
-                    f"Question: {state['standalone_question']}\n\nAnswer:\n{state['text']}"
+                    check_request(state["standalone_question"], state["text"], state["sources"])
                 )
             ],
         )
         if reply is None:  # no verdict: keep the answer, but don't claim it was verified
             return {"grounded": None, "problems": [], "steps": ["check: no verdict"]}
-        # Small models also report "the guides don't say X" as unsupported. That is a correct
-        # remark in an answer, so it is no reason to reject it.
-        problems = [
-            f'"{u.statement}": {u.reason}'
-            for u in reply.unsupported
-            if not _is_missing_remark(u.statement, state["text"])
-        ]
-        if reply.grounded or (reply.unsupported and not problems):
-            return {"grounded": True, "problems": [], "steps": ["check: grounded"]}
-        problems = problems or ["Some statements are not supported by the sources."]
-        return {
-            "grounded": False,
-            "problems": problems,
-            "steps": [f"check: not grounded: {'; '.join(problems)}"],
-        }
+        problems = find_problems(reply, state["text"])
+        result = f"not grounded: {'; '.join(problems)}" if problems else "grounded"
+        return {"grounded": not problems, "problems": problems, "steps": [f"check: {result}"]}
 
     def not_found(self, state: AgentState) -> dict:
         return {"text": NOT_FOUND, "steps": ["not found"]}
@@ -276,21 +267,6 @@ def _conversation(state: AgentState) -> list[BaseMessage]:
     turns = [f"{t['role']}: {t['content']}" for t in state.get("history") or []]
     earlier = "Conversation so far:\n" + "\n".join(turns) + "\n\n" if turns else ""
     return [HumanMessage(f"{earlier}Latest message from the user:\n{state['question']}")]
-
-
-_MISSING = re.compile(
-    r"\b(guides?|sources?)\b.*\b(do|does|did) not\b|\bnot (found|stated|covered|specified|in)\b",
-    re.IGNORECASE,
-)
-
-
-def _is_missing_remark(statement: str, answer: str) -> bool:
-    """True if the checker merely quoted the answer saying something is not in the guides.
-
-    It must be a quote: an objection in the checker's own words ("the sources do not say the
-    rate is 8%") reads the same but is a real problem.
-    """
-    return bool(_MISSING.search(statement)) and statement.strip(" .\"'") in answer
 
 
 def _describe(part: SubQuestion) -> str:

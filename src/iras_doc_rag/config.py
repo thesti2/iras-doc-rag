@@ -97,7 +97,16 @@ class AWSConfig(BaseModel):
     max_iterations: int = 5  # rounds of planning and searching per question
 
 
-# Blocks our own pipeline needs. With an `aws` block, AWS does this work instead.
+class AzureConfig(BaseModel):
+    """Answer with Azure AI Search and Microsoft Foundry instead (azure/pipeline.py)."""
+
+    # low: plan and search once. medium: also judge the results, and search once more if needed.
+    reasoning_effort: Literal["low", "medium"] = "medium"
+    chunk_tokens: int = 500  # longest chunk; Azure's default
+    max_runtime_seconds: int = 180  # per question; Azure Functions cuts a request off at 230
+
+
+# Blocks our own pipeline needs. With an `aws` or `azure` block, the cloud does this work.
 LOCAL_BLOCKS = ("parser", "chunker", "embedder", "store", "llm")
 
 
@@ -119,12 +128,16 @@ class PipelineConfig(BaseModel):
     agent: AgentConfig | None = None
     # Present = AWS parses, indexes, searches and answers; the local blocks are not used.
     aws: AWSConfig | None = None
+    # The same with Azure. Set at most one of the two.
+    azure: AzureConfig | None = None
     eval: EvalConfig
 
     @model_validator(mode="after")
-    def _local_blocks_present(self) -> PipelineConfig:
+    def _one_complete_pipeline(self) -> PipelineConfig:
+        if self.aws and self.azure:
+            raise ValueError(f"config '{self.name}' has both an aws and an azure block")
         missing = [name for name in LOCAL_BLOCKS if getattr(self, name) is None]
-        if self.aws is None and missing:
+        if not (self.aws or self.azure) and missing:
             raise ValueError(f"config '{self.name}' is missing: {', '.join(missing)}")
         return self
 

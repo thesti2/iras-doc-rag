@@ -157,6 +157,10 @@ def main(argv: list[str] | None = None) -> None:
             from iras_doc_rag.aws.ingest import ingest_aws
 
             ingest_aws(cfg)
+        elif cfg.azure:
+            from iras_doc_rag.azure.ingest import ingest_azure
+
+            ingest_azure(cfg)
         else:
             from iras_doc_rag.ingest.indexer import ingest
 

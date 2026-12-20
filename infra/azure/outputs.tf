@@ -25,7 +25,20 @@ output "embedding_deployment" {
   value = azurerm_cognitive_deployment.embedding.name
 }
 
-output "applicationinsights_connection_string" {
-  value     = azurerm_application_insights.rag.connection_string
-  sensitive = true
+# For uploading and calling the function.
+
+output "resource_group" {
+  value = azurerm_resource_group.rag.name
+}
+
+output "function_name" {
+  value = azurerm_function_app_flex_consumption.ask.name
+}
+
+output "function_url" {
+  value = "https://${azurerm_function_app_flex_consumption.ask.default_hostname}/ask"
+}
+
+output "function_sign_in" {
+  value = azuread_application_identifier_uri.ask.identifier_uri
 }

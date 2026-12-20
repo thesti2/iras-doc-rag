@@ -5,16 +5,21 @@ used ([1], [2], ...), and the code maps those numbers back to guide + section + 
 The LLM never writes page numbers itself, so it cannot invent them.
 
 `build_rag` picks between this single step and the LangGraph agent (agent/graph.py),
-which reuses the source formatting and citation code below.
+or the pipelines that run on AWS or Azure.
 """
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from iras_doc_rag.answers import NOT_FOUND, citations_from_markers, is_not_found
+from iras_doc_rag.answers import (
+    NOT_FOUND,
+    citations_from_markers,
+    format_sources,
+    is_not_found,
+)
 from iras_doc_rag.config import PipelineConfig
 from iras_doc_rag.interfaces import RAGPipeline
 from iras_doc_rag.llm import build_chat_model
-from iras_doc_rag.models import Answer, SearchFilter, SearchHit
+from iras_doc_rag.models import Answer, SearchFilter
 from iras_doc_rag.retrieval.retriever import Retriever
 
 SYSTEM_PROMPT = f"""You answer questions about Singapore tax using ONLY the numbered \
@@ -25,16 +30,6 @@ Rules:
 - After each sentence that uses a source, cite it with its number in square brackets, e.g. [2].
 - Quote figures, dates and conditions exactly as written in the sources.
 - If the sources do not contain the answer, reply with exactly: {NOT_FOUND}"""
-
-
-def format_sources(hits: list[SearchHit]) -> str:
-    blocks = []
-    for i, hit in enumerate(hits, start=1):
-        c = hit.chunk
-        section = " > ".join(c.section_path)
-        header = f"[{i}] {c.title}" + (f" | {section}" if section else "") + f" | p. {c.page_start}"
-        blocks.append(f"{header}\n{c.text}")
-    return "\n\n".join(blocks)
 
 
 class BaselineRAG:
@@ -61,11 +56,15 @@ class BaselineRAG:
 
 
 def build_rag(cfg: PipelineConfig) -> RAGPipeline:
-    """The pipeline a config asks for: AWS, our agent, or a single retrieve-then-answer step."""
+    """The pipeline a config asks for: AWS, Azure, our agent, or one retrieve-then-answer step."""
     if cfg.aws:
         from iras_doc_rag.aws.pipeline import AWSAgenticRAG  # here: boto3 is optional
 
         return AWSAgenticRAG(cfg)
+    if cfg.azure:
+        from iras_doc_rag.azure.pipeline import AzureAgenticRAG  # here: its packages are optional
+
+        return AzureAgenticRAG(cfg)
     if cfg.agent is None:
         return BaselineRAG(cfg)
     from iras_doc_rag.agent.graph import AgentRAG  # here, because it imports this module

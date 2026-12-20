@@ -57,6 +57,15 @@ class Settings(BaseSettings):
     aws_guardrail_id: str = ""
     aws_guardrail_version: str = ""
 
+    # The Azure pipeline (configs/azure_agentic.yaml). scripts/azure_env.py copies the values from
+    # `terraform output` in infra/azure/. Sign-in uses the Azure CLI login, so no key here either.
+    azure_storage_url: str = ""
+    azure_storage_account_id: str = ""
+    azure_search_endpoint: str = ""
+    azure_foundry_endpoint: str = ""
+    azure_chat_deployment: str = ""
+    azure_embedding_deployment: str = ""
+
     @property
     def database_url(self) -> str:
         password = self.postgres_password.get_secret_value() if self.postgres_password else ""

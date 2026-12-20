@@ -44,40 +44,52 @@ security samples run in Phase 3. All resources were destroyed again afterwards.
 Code in `src/iras_doc_rag/azure/`, config `configs/azure_agentic.yaml`.
 
 Setup
-- [ ] `azure` dependency group (`azure-search-documents` with stable API `2026-10-01`, `azure-identity`, `azure-storage-blob`)
-- [ ] Settings for endpoints and names: read from the environment, documented in `.env.example`, filled from `terraform output`
-- [ ] `azure:` block in `config.py`, next to `aws:`; only one of the two may be set, and existing configs load unchanged
-- [ ] `build_rag` returns the Azure pipeline for this config
+- [x] `azure` dependency group (`azure-search-documents` with stable API `2026-10-01`, `azure-identity`, `azure-storage-blob`)
+- [x] Settings for endpoints and names: read from the environment, documented in `.env.example`, filled from `terraform output`
+- [x] `azure:` block in `config.py`, next to `aws:`; only one of the two may be set, and existing configs load unchanged
+- [x] `build_rag` returns the Azure pipeline for this config
 
 Ingestion
-- [ ] Upload each guide with its metadata from `data/sources.yaml`: `guide_id`, `title`, `edition`, `published_date`, `tax_type`, `is_latest`
-- [ ] Create the index (text, vector, page, section, metadata; semantic configuration and vectorizer), the skillset, the indexer, the knowledge source and the knowledge base. Running it twice changes nothing
-- [ ] `iras-doc-rag ingest` with an Azure config: upload changed files, run the indexer, wait, and fail with a clear message on any error **or warning**
-- [ ] Check the number of chunks per guide (the AWS job once reported success with nothing indexed)
-- [ ] Look at the chunks by hand: tables (InvoiceNow p.42-43, p.81) are intact, metadata is there, page numbers match the PDF
+- [x] Upload each guide with its metadata from `data/sources.yaml`: `guide_id`, `title`, `edition`, `published_date`, `tax_type`, `is_latest`
+- [x] Create the index (text, vector, page, section, metadata; semantic configuration and vectorizer), the skillset, the indexer, the knowledge source and the knowledge base. Running it twice changes nothing
+- [x] `iras-doc-rag ingest` with an Azure config: upload changed files, run the indexer, wait, and fail with a clear message on any error **or warning**
+- [x] Check the number of chunks per guide (the AWS job once reported success with nothing indexed)
+- [x] Look at the chunks by hand: tables (InvoiceNow p.42-43, p.81) are intact, metadata is there, page numbers match the PDF
 
 Retrieval
-- [ ] Check that the guardrail also blocks attacks sent through agentic retrieval; if not, add Content Safety
-- [ ] `SearchFilter` translated to Azure filters (latest only, guides, tax types, dates)
-- [ ] `azure_agentic`: agentic retrieval with the conversation history, filters and `medium` effort; `[ref_id:n]` turned into our `[n]` markers; the activity log saved as `steps`
-- [ ] "Not found in the guides." when there are no citations or the grounding check fails
-- [ ] Grounding check with the same prompt as our own agent
-- [ ] Throttling retried; other Azure errors stop with a clear message
+- [x] Check that the guardrail also blocks attacks sent through agentic retrieval; if not, add Content Safety
+- [x] `SearchFilter` translated to Azure filters (latest only, guides, tax types, dates)
+- [x] `azure_agentic`: agentic retrieval with the conversation history, filters and `medium` effort; `[ref_id:n]` turned into our `[n]` markers; the activity log saved as `steps`
+- [x] "Not found in the guides." when there are no citations or the grounding check fails
+- [x] Grounding check with the same prompt as our own agent
+- [x] Throttling retried; other Azure errors stop with a clear message
 
 Serving
-- [ ] Safety check on the question before anything else: block injection, mask personal data. Our own UEN pattern runs first, and Azure is asked for named types only: by default it masks "GST" as an organisation and part of a UEN as a phone number
-- [ ] Azure Function with the same request and reply format as `POST /ask`: safety check, cache, pipeline, JSON log without question text
-- [ ] Cosmos DB cache with TTL
-- [ ] Application Insights trace per request (OpenTelemetry): safety check, cache, each activity record, grounding check; no question or answer text
-- [ ] A signed-in request works; an anonymous one is refused
+- [x] Safety check on the question before anything else: block injection, mask personal data. Our own UEN pattern runs first, and Azure is asked for named types only: by default it masks "GST" as an organisation and part of a UEN as a phone number
+- [x] Azure Function with the same request and reply format as `POST /ask`: safety check, cache, pipeline, JSON log without question text
+- [x] Cosmos DB cache with TTL
+- [x] Application Insights trace per request (OpenTelemetry): safety check, cache, each activity record, grounding check; no question or answer text
+- [x] A signed-in request works; an anonymous one is refused
 
 Checks
-- [ ] Unit tests with fake Azure replies: filters, pages, citation markers, not-found rule, metadata, cache, Function requests
-- [ ] Existing tests and lint still pass
-- [ ] Shared code with the AWS flow is reused, not copied (cache key, request format, not-found rule)
+- [x] Unit tests with fake Azure replies: filters, pages, citation markers, not-found rule, metadata, cache, Function requests
+- [x] Existing tests and lint still pass
+- [x] Shared code with the AWS flow is reused, not copied (cache key, request format, not-found rule)
 
 **Done when:** `ask` answers with the right guide and page for one simple, one table and one two-guide
 question, using questions that are **not** in the golden set.
+
+Done on 2026-12-20. 290 chunks from the 4 guides. Our own test questions (simple, table, two guides, follow-up)
+were answered with the right guide and page. The function answered in about 4 to 21 seconds, or under half a
+second from the cache. Sign-in, cache, masking, blocking and traces were checked on the running function.
+
+Known limits, to be measured in Phase 3:
+- The same question can get a different answer. Before the last changes to the instructions, "Not found in the
+  guides." sometimes came back for a question the guides do answer. In 18 later tries it did not happen.
+- For a topic the guides don't cover, it sometimes adds loosely related text and counts that as an answer.
+
+The resources were left running at the end, as agreed. `terraform plan` always shows one harmless change to the
+function: the empty `AzureWebJobsStorage` setting, which the provider doesn't read back (see `function.tf`).
 
 ## Phase 3: Evals
 

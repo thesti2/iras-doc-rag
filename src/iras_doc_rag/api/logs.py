@@ -38,6 +38,19 @@ def setup_logging(level: str = "INFO") -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=level, handlers=[handler], force=True)
-    # The middleware already logs each request, with more detail than these do.
-    for name in ("uvicorn.access", "httpx", "httpx2", "httpcore", "openai"):
+    _quiet_libraries()
+
+
+def use_json_format() -> None:
+    """The same format, but keep the handlers: Azure Functions collects logs through its own."""
+    root = logging.getLogger()
+    root.setLevel(logging.INFO)
+    for handler in root.handlers:
+        handler.setFormatter(JsonFormatter())
+    _quiet_libraries()
+
+
+def _quiet_libraries() -> None:
+    # We already log each request, with more detail than these do.
+    for name in ("uvicorn.access", "httpx", "httpx2", "httpcore", "openai", "azure"):
         logging.getLogger(name).setLevel(logging.WARNING)

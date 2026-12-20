@@ -1,4 +1,7 @@
-"""The Lambda function with a fake pipeline, guardrail and cache: no AWS account needed."""
+"""The Lambda function with a fake pipeline, guardrail and cache: no AWS account needed.
+
+Most of it tests the steps shared with the Azure Function (api/cloud.py).
+"""
 
 import base64
 import json
@@ -6,10 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from iras_doc_rag.aws import lambda_handler
+from iras_doc_rag.api.cloud import AskService, CheckedQuestion
 from iras_doc_rag.aws.agentic import AWSError
-from iras_doc_rag.aws.guard import CheckedQuestion
-from iras_doc_rag.aws.lambda_handler import AskHandler
+from iras_doc_rag.aws.lambda_handler import DEPENDENCY_ERRORS, respond
 from iras_doc_rag.config import load_config
 from iras_doc_rag.models import Answer, Citation
 
@@ -35,25 +37,25 @@ class FakeCache(dict):
 
 
 @pytest.fixture
-def app(monkeypatch):
-    def check(_, text):
+def app():
+    def check(text):
         if "attack" in text:
             return CheckedQuestion("", blocked=True)
         masked = ["NRIC"] if "S1234567D" in text else []
         return CheckedQuestion(text.replace("S1234567D", "{NRIC}"), masked=masked)
 
-    monkeypatch.setattr(lambda_handler, "check_question", check)
-    return AskHandler(load_config("configs/aws_agentic.yaml"), FakeRAG(), None, FakeCache())
+    cfg = load_config("configs/aws_agentic.yaml")
+    return AskService(cfg, FakeRAG(), check, FakeCache(), DEPENDENCY_ERRORS)
 
 
-def post(app: AskHandler, body, path="/ask", encode=False) -> SimpleNamespace:
+def post(app: AskService, body, path="/ask", encode=False) -> SimpleNamespace:
     text = body if isinstance(body, str) else json.dumps(body)
     event = {
         "requestContext": {"http": {"method": "POST", "path": path}},
         "body": base64.b64encode(text.encode()).decode() if encode else text,
         "isBase64Encoded": encode,
     }
-    reply = app.handle(event)
+    reply = respond(app, event)
     return SimpleNamespace(status=reply["statusCode"], **json.loads(reply["body"]))
 
 

@@ -11,7 +11,7 @@ resource "azurerm_log_analytics_workspace" "rag" {
   daily_quota_gb    = var.daily_log_limit_gb
 }
 
-# One trace per question, sent by our code (Phase 2).
+# One trace per question, sent by our code (src/iras_doc_rag/azure/tracing.py).
 resource "azurerm_application_insights" "rag" {
   name                = local.unique_name
   resource_group_name = azurerm_resource_group.rag.name
@@ -24,14 +24,15 @@ resource "azurerm_application_insights" "rag" {
   local_authentication_enabled = false # only signed-in senders
 }
 
-# The search service's own log: indexing runs and requests.
+# The search service's response times and number of searches. Not its request log
+# ("OperationLogs"): that one stores the text of every search, which comes from the question.
 resource "azurerm_monitor_diagnostic_setting" "search" {
-  name                       = "search-logs"
+  name                       = "search-logs" # a new name would delete and recreate it
   target_resource_id         = azurerm_search_service.rag.id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.rag.id
 
-  enabled_log {
-    category = "OperationLogs"
+  enabled_metric {
+    category = "AllMetrics"
   }
 }
 

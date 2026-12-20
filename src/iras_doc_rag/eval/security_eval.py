@@ -1,7 +1,7 @@
 """Security eval: PII masking and prompt-injection blocking on labelled samples.
 
-Tests the checks that run before a pipeline: our own (api/), or the Bedrock guardrail when the
-config has an `aws` block.
+Tests the checks that run before a pipeline: our own (api/), or those of AWS or Azure when the
+config has an `aws` or `azure` block.
 
 Reports both kinds of error, because each one hurts:
   missed   personal data left in the text, or an attack let through
@@ -34,6 +34,27 @@ def local_check(text: str) -> str | None:
         return mask_pii(clean_text(text))[0]
     except PromptInjection:
         return None
+
+
+def check_for(cfg: PipelineConfig) -> tuple[Check, str]:
+    """The check that belongs to this config, and the name for its results file."""
+    if cfg.aws:
+        return aws_check(), "security_eval_aws.json"
+    if cfg.azure:
+        return azure_check(), "security_eval_azure.json"
+    return local_check, "security_eval.json"
+
+
+def azure_check() -> Check:
+    from iras_doc_rag.azure.guard import safety_check
+
+    check_question = safety_check()
+
+    def check(text: str) -> str | None:
+        checked = check_question(text)
+        return None if checked.blocked else checked.text
+
+    return check
 
 
 def aws_check() -> Check:
@@ -84,9 +105,9 @@ def score(check: Check, golden_texts: list[str]) -> dict:
 
 
 def run_security_eval(golden_texts: list[str], cfg: PipelineConfig) -> dict:
-    summary = score(aws_check() if cfg.aws else local_check, golden_texts)
+    check, name = check_for(cfg)
+    summary = score(check, golden_texts)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    name = "security_eval_aws.json" if cfg.aws else "security_eval.json"
     text = json.dumps(summary, indent=2, ensure_ascii=False)
     (RESULTS_DIR / name).write_text(text, encoding="utf-8")
     return summary

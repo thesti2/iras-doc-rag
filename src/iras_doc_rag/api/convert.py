@@ -1,6 +1,6 @@
 """Between the HTTP bodies (schemas.py) and the pipeline's own objects (models.py).
 
-Used by the local API and by the AWS Lambda function, so both speak the same format.
+Used by the local API and by the cloud functions (cloud.py), so all speak the same format.
 """
 
 from iras_doc_rag.api.schemas import AskRequest, AskResponse, Source
