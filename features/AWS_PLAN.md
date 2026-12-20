@@ -77,12 +77,12 @@ Golden set unchanged (14 questions), same judge, same scoring code.
 
 ## Phase 4: README and cost comparison
 
-- [ ] Add `aws_agentic` to `STEPS` in `eval/ablation.py`; rebuild `ablation.md`
-- [ ] README: AWS diagram, stack table, approach, how to run and how to remove it (`terraform destroy`)
-- [ ] README: results next to `agent_rerank_fused`, with the note that one question moves a score by up to 0.08
-- [ ] README: monthly cost at 1,000, 10,000 and 100,000 questions, AWS and custom, from measured usage and with all assumptions listed
-- [ ] README: lessons learned, and when to choose AWS or the custom flow
-- [ ] Final check for private information, since the repo is public
+- [x] Add `aws_agentic` to `STEPS` in `eval/ablation.py`; rebuild `ablation.md`
+- [x] README: AWS diagram, stack table, approach, how to run and how to remove it (`terraform destroy`)
+- [x] README: results next to `agent_rerank_fused`, with the note that one question moves a score by up to 0.08
+- [x] README: monthly cost at 1,000, 10,000 and 100,000 questions, AWS and custom, from measured usage and with all assumptions listed
+- [x] README: lessons learned, and when to choose AWS or the custom flow
+- [x] Final check for private information, since the repo is public
 - [ ] Decide whether to keep or destroy the AWS resources
 
 **Done when:** every number in the README can be traced to a saved result or a listed price.
@@ -181,3 +181,16 @@ about $0.006 per question. Not yet compared with the bill.
 
 Also found: one security sample was cut off at its "#" (a comment in YAML), so two identifiers counted as
 masked without being tested. Fixed; our own score is still 21 of 23.
+
+### Phase 4 (2026-12-20)
+
+How the monthly costs in the README were worked out, in USD per question:
+
+| | Calculation | Result |
+|---|---|---|
+| AWS | 0.004 call + 17/14 searches x 0.001 + 67/14 grounding units x 0.0001 + 0.00025 question check + 0.00005 Lambda, DynamoDB and logs | 0.0060 |
+| Own PC | 0.35 kW x 13.7 s / 3,600 x (S$0.3116 / 1.30) + 400 embedding tokens x $0.02 per million | 0.00033 |
+| Rented server, per month | 730 hours x 0.736 + 100 GB x 0.096 | 547 |
+
+AWS and the rented server cost the same at about 91,000 questions a month. 350 W, 400 tokens, 1.30 and the
+Lambda time are assumptions. The searches, grounding units and 13.7 s come from the saved results.

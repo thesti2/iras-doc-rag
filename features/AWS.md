@@ -93,7 +93,7 @@ Why these choices:
 
 List prices in USD, checked 2026-12-20. Guardrail prices are for Singapore, from the AWS price list. The
 knowledge base prices come from the Bedrock pricing page; the price list has no Singapore entry for them,
-so check them against the bill in Phase 3.
+so they still have to be checked against a bill.
 
 | Item | Price |
 |---|---|
@@ -102,8 +102,8 @@ so check them against the bill in Phase 3.
 | Guardrails, per 1,000 text units (1 unit = up to 1,000 characters) | Prompt attack $0.15, personal data $0.10, grounding $0.10; regex filters are free |
 | Lambda, DynamoDB, S3, CloudWatch | Pay per use, very small at this volume |
 
-The guides are about 3.2 MB, so storage is around 2 cents a month. One eval run should
-cost about 10 cents plus guardrails. A budget alert at $10 a month guards against mistakes.
+The guides are about 3.4 MB, so storage is around 2 cents a month. One eval run cost about 8 cents,
+estimated from its recorded usage. The README has the monthly comparison with the custom flow. A budget alert at $10 a month guards against mistakes.
 
 # Phase 1
 Setup AWS infrastructure to enable RAG flow in AWS using terraform

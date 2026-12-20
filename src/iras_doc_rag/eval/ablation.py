@@ -23,7 +23,7 @@ class Step:
     compared_to: str = ""
 
 
-# The agent has no retrieval scores of its own: it searches several times per question, so
+# The agents have no retrieval scores of their own: they search several times per question, so
 # "top 5 for the question" doesn't exist. `source recall` is the comparable number.
 STEPS = (
     Step("baseline", "PyPDF, recursive chunks, dense search"),
@@ -35,6 +35,8 @@ STEPS = (
     Step("agent_no_rerank", "`hybrid` + agent", "hybrid"),
     Step("agent", "`hybrid_rerank` + agent", "hybrid_rerank"),
     Step("agent_rerank_fused", "`hybrid_rerank_fused` + agent", "hybrid_rerank_fused"),
+    # Not one change but all of them: every part is an AWS service, including the answer model.
+    Step("aws_agentic", "everything on AWS (Bedrock)", "agent_rerank_fused"),
 )
 
 RETRIEVAL = (("recall@5", "recall@5"), ("mrr", "MRR"), ("ndcg@5", "nDCG@5"))
@@ -66,7 +68,8 @@ def _run_missing(results: Path) -> None:
 
     for step in STEPS:
         cfg = load_config(f"configs/{step.config}.yaml")
-        if cfg.agent is None and not (results / cfg.name / "retrieval_summary.json").exists():
+        one_search = cfg.agent is None and cfg.aws is None
+        if one_search and not (results / cfg.name / "retrieval_summary.json").exists():
             print(f"retrieval eval: {cfg.name}")
             run_retrieval_eval(cfg)
         if not (results / cfg.name / "answers_summary.json").exists():
