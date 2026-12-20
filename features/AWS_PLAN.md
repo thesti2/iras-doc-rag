@@ -226,4 +226,31 @@ Then one run of the golden set with 10 results (`configs/aws_agentic_top10.yaml`
 - **A mistake no setting fixed:** for purchases from a supplier that is not GST-registered, AWS gives code
   NG. The guide says NR.
 
-Not tried: a retrieval instruction, another model, other chunk sizes.
+#### Retrieval instruction
+
+AWS's own setting for steering the agent. The same 20 questions plus 4 more out-of-scope ones, each asked
+twice, with the current settings measured again at the same time:
+
+| | Current | Instruction + our rule | Instruction only |
+|---|---|---|---|
+| Quotes found, easier set | 36 of 36 | 36 of 36 | 36 of 36 |
+| Quotes found, harder set | 20 of 30 | 21 of 30 | 18 of 30 |
+| Out-of-scope questions refused | 12 of 12 | 12 of 12 | 10 of 12 |
+| Searches per question | 1.7 | 1.8 | 1.8 |
+
+- **Not adopted.** One quote more is within the normal variation (the current settings found 19 and 20 of 30
+  in two tests). AWS still searched once for about half of the two-part questions, although the instruction
+  asks for one search per part. The trace confirmed that the instruction was applied.
+- **Our "not found" rule stays in the question.** With the instruction alone, AWS declined a question about
+  Japan in its own words and cited our guides, so our code would not count it as a refusal.
+- No golden-set run, because there was no gain to confirm.
+
+The text that was tested:
+
+- `retrievalGuidance`: "The documents are tax guides, each about one topic. If a question has more than one
+  part, or touches more than one topic, run a separate search for each part, in the words the guides would
+  use. For a code, rate, date or amount, search for the table or paragraph that states it. Before you stop,
+  check that a retrieved passage states each fact the answer needs; if one is missing, search for it."
+- `answerPolicy`: the same rule as in `aws/pipeline.py`.
+
+Not tried: another model, other chunk sizes, our own Docling chunks.
