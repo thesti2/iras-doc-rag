@@ -253,4 +253,17 @@ The text that was tested:
   check that a retrieved passage states each fact the answer needs; if one is missing, search for it."
 - `answerPolicy`: the same rule as in `aws/pipeline.py`.
 
-Not tried: another model, other chunk sizes, our own Docling chunks.
+#### A named model instead of the one AWS picks
+
+**Blocked by the account, so not tested.** Nova Pro and Nova 2 Lite were both refused with "Too many tokens
+per day" on the first call. The account's limits for the Nova and Claude models checked in Singapore are 0,
+where AWS's defaults are in the millions. The managed setting is not affected.
+
+To test it later:
+
+- Ask AWS to raise the limits. Those per minute can be requested in Service Quotas; Nova's daily ones are
+  marked as not adjustable there, so they probably need a support case.
+- Claude models also need their marketplace agreement accepted in the account.
+- `AgenticRetrieveStream` then takes `foundationModelType: CUSTOM` with the model's ARN. No re-indexing.
+
+Not tried: other chunk sizes, our own Docling chunks, our own agent with AWS search.
