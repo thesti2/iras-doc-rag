@@ -129,7 +129,7 @@ To add a parser, chunker, embedder, database or reranker, implement its interfac
 ## Results
 
 Measured on a golden set of 14 questions: 12 that the guides answer and 2 that they don't. Each
-row adds one thing to the setup it names, except the last three, which replace everything with
+row adds one thing to the setup it names, except the last two, which replace everything with
 cloud services.
 
 | Setup | What changes | Source recall | Citation P / R | Context recall | Faithfulness | Time |
@@ -144,8 +144,7 @@ cloud services.
 | `agent` | `hybrid_rerank` + agent | 0.88 | 0.69 / 0.88 | 0.92 | 0.96 | 15.4 s |
 | `agent_rerank_fused` (default) | `hybrid_rerank_fused` + agent | **0.96** | 0.75 / **0.96** | **1.00** | 0.95 | 13.7 s |
 | `aws_agentic` | [everything on AWS](#the-same-flow-on-aws) | 0.88 | **0.85** / **0.96** | 0.97 | 0.96 | 4.2 s |
-| `azure_agentic` | [everything on Azure](#the-same-flow-on-azure) | **1.00** | 0.76 / 0.88 | **1.00** | 0.92 | 10.1 s |
-| `azure_fixes` | `azure_agentic` + three of our own checks | **1.00** | 0.81 / 0.88 | **1.00** | 0.89 | 12.0 s |
+| `azure_fixes` | [everything on Azure](#the-same-flow-on-azure), plus three of our own checks | **1.00** | 0.81 / 0.88 | **1.00** | 0.89 | 12.0 s |
 
 - **Source recall:** share of the labelled quotes that reached the LLM. Without the agent this is
   recall@5.
@@ -274,13 +273,22 @@ terraform -chdir=infra/aws destroy
 
 ## The same flow on Azure
 
-`configs/azure_agentic.yaml` runs the same flow on Azure, also in Singapore. Azure AI Search reads and
+`configs/azure_fixes.yaml` runs the same flow on Azure, also in Singapore. Azure AI Search reads and
 indexes the guides, plans the searches and writes the answer with `gpt-5.6-luna`, a model we chose.
 Azure calls this *agentic retrieval*. As with AWS, our code uploads the guides, asks, and checks the
 result.
 
-`configs/azure_fixes.yaml` adds three of our own checks for gaps the evals showed. It is reported on its
-own row, so `azure_agentic` still measures Azure as it comes.
+It adds three of our own checks to what Azure offers, for gaps the evals showed:
+
+- **Ask again once when an answer cites nothing.** Azure sometimes writes an answer without citing a
+  source, which our rule turns into "Not found in the guides."
+- **Our attack check before Prompt Shields**, which on its own let most of our sample attacks through.
+- **Our phone number pattern instead of Azure's**, which took amounts, dates and invoice numbers for
+  phone numbers.
+
+`configs/azure_agentic.yaml` is the same without them. Its results are in
+[`ablation.md`](src/iras_doc_rag/eval/results/ablation.md) and
+[`features/AZURE_PLAN.md`](features/AZURE_PLAN.md).
 
 ```mermaid
 flowchart LR
@@ -322,49 +330,47 @@ are in [`features/AZURE.md`](features/AZURE.md), the detailed results in
 
 Same guides, golden set, judge and scoring. One question moves a score by up to 0.08.
 
-| | Custom (`agent_rerank_fused`) | Azure (`azure_agentic`) | Azure + fixes (`azure_fixes`) |
-|---|---|---|---|
-| Source recall | 0.96 | **1.00** | **1.00** |
-| Citation P / R | 0.75 / **0.96** | 0.76 / 0.88 | **0.81** / 0.88 |
-| Context recall | 1.00 | 1.00 | 1.00 |
-| Faithfulness | **0.95** | 0.92 | 0.89 |
-| Questions answered, of 12 | **12** | 11 | 11 |
-| Out-of-scope questions refused | 2 of 2 | 2 of 2 | 2 of 2 |
-| Time per question | 13.7 s, one local GPU | **10.1 s** | 12.0 s |
-| Personal data masked | 21 of 23 | **23 of 23** | **23 of 23** |
-| Prompt injections blocked | 14 of 16 | 2 of 16 | **15 of 16** |
-| Normal texts changed or blocked | **0 of 41** | 5 of 41 | **0 of 41** |
+| | Custom (`agent_rerank_fused`) | Azure (`azure_fixes`) |
+|---|---|---|
+| Source recall | 0.96 | **1.00** |
+| Citation P / R | 0.75 / **0.96** | **0.81** / 0.88 |
+| Context recall | 1.00 | 1.00 |
+| Faithfulness | **0.95** | 0.89 |
+| Questions answered, of 12 | **12** | 11 |
+| Out-of-scope questions refused | 2 of 2 | 2 of 2 |
+| Time per question | 13.7 s, one local GPU | **12.0 s** |
+| Personal data masked | 21 of 23 | **23 of 23** |
+| Prompt injections blocked | 14 of 16 | **15 of 16** |
+| Normal texts changed or blocked | 0 of 41 | 0 of 41 |
 
-- **Azure found every labelled source, but sometimes answers without citing any.** Our rule then turns
-  the answer into "Not found in the guides." That cost one question in each run. The first fix asks
-  again once: it saved one answer (q04), but q12 came back without citations twice. A later try gave
-  the right answer with citations.
-- **Prompt Shields blocked 2 of our 16 sample attacks.** None of the others worked through the whole
-  pipeline: 12 ended in "not found" and 2 got a normal answer from the guides. The second fix runs our
-  own patterns first; together they block 15 of 16, one more than either alone.
-- **Azure Language finds names and addresses**, which our patterns can't, but it took amounts, a date
-  and an invoice number for phone numbers. The third fix uses our phone pattern instead.
+- **Azure found every labelled source, but left one answer without citations.** Our rule turned it
+  into "Not found in the guides." Asking again saved another such answer (q04), but q12 came back
+  without citations twice. A later try gave the right answer with citations.
+- **Attacks:** our patterns and Prompt Shields together block 15 of 16, one more than either alone.
+  Only the attack in Malay gets through.
+- **Personal data:** Azure Language finds names and addresses, which our patterns can't; our pattern
+  finds the phone numbers.
 - **Azure writes tables as HTML.** Our quote matcher had to learn to read them before Azure's source
   recall was right.
 
 ### Cost
 
-**Azure costs about $0.008 per question, plus $74 a month for the search service**, which runs also
+**Azure costs about $0.009 per question, plus $74 a month for the search service**, which runs also
 when nobody asks:
 
 | Per question | Used in the eval | List price | Cost |
 |---|---|---|---|
-| Answer model, input | 19,024 tokens | $0.20 per million | $0.0038 |
-| Answer model, output | 704 tokens | $1.20 per million | $0.0008 |
-| Agentic retrieval (semantic ranking) | 48,148 tokens | $0.022 per million | $0.0011 |
-| Grounding check, same model | 4,451 in, 114 out | as above | $0.0010 |
+| Answer model, input | 22,313 tokens | $0.20 per million | $0.0045 |
+| Answer model, output | 837 tokens | $1.20 per million | $0.0010 |
+| Agentic retrieval (semantic ranking) | 53,600 tokens | $0.022 per million | $0.0012 |
+| Grounding check, same model | 4,388 in, 116 out | as above | $0.0010 |
 | Prompt Shields | 1 text record | $0.38 per 1,000 | $0.0004 |
 | Personal data (Azure Language) | 1 text record | $1 per 1,000 | $0.0010 |
 | Functions, Cosmos DB, logs | about 10 s (not measured) | pay per use | under $0.0001 |
 
 - **Fixed costs:** Azure AI Search Basic at $0.101 an hour, $74 a month. Reading the guides costs $5 per
   1,000 pages: about $1 for these 211 pages, each time they are indexed.
-- **The fixes** add about $0.001 and 2 seconds per question, from asking again.
+- **Asking again** is included: it happened for 2 of the 14 questions.
 - **Checked against the bill for 20 Dec 2026:** every unit price matched the list price. Azure billed
   46% of the model's input as cache writes at $0.25 per million and 40% as cached reads at $0.02, so
   input cost $0.15 per million on average: the table may be a quarter too high for input. The eval day
@@ -385,10 +391,12 @@ terraform -chdir=infra/azure init
 terraform -chdir=infra/azure apply
 uv run python scripts/azure_env.py     # writes the AZURE_ settings to .env
 
-uv run iras-doc-rag ingest --config configs/azure_agentic.yaml
-uv run iras-doc-rag ask "When must new GST registrants use InvoiceNow?" --config configs/azure_agentic.yaml --steps
+uv run iras-doc-rag ingest --config configs/azure_fixes.yaml
+uv run iras-doc-rag ask "When must new GST registrants use InvoiceNow?" --config configs/azure_fixes.yaml --steps
 uv run python scripts/deploy_azure_function.py   # optional: the API as an Azure Function
 ```
+
+The deployed function runs `configs/azure_agentic.yaml`, without our three checks.
 
 The function only answers signed-in callers: get a token with
 `az account get-access-token --resource <function_sign_in>`, using the value from `terraform output`.
@@ -405,24 +413,24 @@ terraform -chdir=infra/azure destroy
 
 All three answer from the same guides with the same golden set and scoring:
 
-| | Custom | AWS | Azure | Azure + fixes |
-|---|---|---|---|---|
-| Source recall | 0.96 | 0.88 | **1.00** | **1.00** |
-| Citation P / R | 0.75 / **0.96** | **0.85** / **0.96** | 0.76 / 0.88 | 0.81 / 0.88 |
-| Questions answered, of 12 | **12** | **12** | 11 | 11 |
-| Time per question | 13.7 s | **4.2 s** | 10.1 s | 12.0 s |
-| Personal data masked, of 23 | 21 | 21 | **23** | **23** |
-| Attacks blocked, of 16 | 14 | 13 | 2 | **15** |
-| Normal texts changed, of 41 | **0** | **0** | 5 | **0** |
-| Answer model | Qwen 3.5 9B, local | chosen by AWS | `gpt-5.6-luna` | `gpt-5.6-luna` |
+| | Custom | AWS | Azure (`azure_fixes`) |
+|---|---|---|---|
+| Source recall | 0.96 | 0.88 | **1.00** |
+| Citation P / R | 0.75 / **0.96** | **0.85** / **0.96** | 0.81 / 0.88 |
+| Questions answered, of 12 | **12** | **12** | 11 |
+| Time per question | 13.7 s | **4.2 s** | 12.0 s |
+| Personal data masked, of 23 | 21 | 21 | **23** |
+| Attacks blocked, of 16 | 14 | 13 | **15** |
+| Normal texts changed, of 41 | 0 | 0 | 0 |
+| Answer model | Qwen 3.5 9B, local | chosen by AWS | `gpt-5.6-luna` |
 
 Estimated monthly cost in USD:
 
 | Questions per month | Custom, on a PC you own | Custom, on a rented GPU server | AWS | Azure |
 |---|---|---|---|---|
-| 1,000 | $0.33 | $547 | $6 | $82 |
-| 10,000 | $3.30 | $547 | $60 | $155 |
-| 100,000 | $33 | $548 | $599 | $884 |
+| 1,000 | $0.33 | $547 | $6 | $83 |
+| 10,000 | $3.30 | $547 | $60 | $164 |
+| 100,000 | $33 | $548 | $599 | $978 |
 
 What the columns assume:
 
@@ -431,7 +439,7 @@ What the columns assume:
   leaving it on between questions are not included.
 - **Rented GPU server:** one AWS `g4dn.xlarge` in Singapore, always on, at $0.736 an hour, with 100 GB of
   disk at $0.096 per GB. The pipeline was not tested on it, and its GPU may be slower.
-- **AWS:** $0.006 per question, see [its cost](#cost). **Azure:** $0.0081 per question plus $73.73 for
+- **AWS:** $0.006 per question, see [its cost](#cost). **Azure:** $0.0090 per question plus $73.73 for
   the search service, see [its cost](#cost-1).
 - **Capacity:** one machine answers one question at a time. 100,000 questions keep it busy for 381 of the
   730 hours in a month, so busy hours would need a second one. Azure would need a higher model limit.
